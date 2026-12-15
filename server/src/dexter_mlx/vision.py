@@ -6,6 +6,7 @@ import numpy as np
 import torch
 
 from dexter_mlx.config import LAYER_NORM_EPS, ROTARY_THETA
+from dexter_mlx.layers import compiled_calls
 
 
 @dataclass(frozen=True)
@@ -113,11 +114,11 @@ class VisionAttention(nn.Module):
         self.qkv = nn.Linear(shape.hidden, 3 * shape.hidden)
         self.proj = nn.Linear(shape.hidden, shape.hidden)
 
-    def __call__(self, x: mx.array, tables: GridTables) -> mx.array:
+    def __call__(self, x: mx.array, cos: mx.array, sin: mx.array) -> mx.array:
         length = x.shape[0]
         qkv = self.qkv(x).reshape(length, 3, self.heads, -1)
         query, key, value = qkv[:, 0], qkv[:, 1], qkv[:, 2]
-        cos, sin = tables.cos[:, None], tables.sin[:, None]
+        cos, sin = cos[:, None], sin[:, None]
         query = (query.astype(mx.float32) * cos + rotate_half(query.astype(mx.float32)) * sin).astype(x.dtype)
         key = (key.astype(mx.float32) * cos + rotate_half(key.astype(mx.float32)) * sin).astype(x.dtype)
         query, key, value = (state.transpose(1, 0, 2)[None] for state in (query, key, value))
@@ -143,8 +144,8 @@ class VisionBlock(nn.Module):
         self.attn = VisionAttention(shape)
         self.mlp = VisionMlp(shape)
 
-    def __call__(self, x: mx.array, tables: GridTables) -> mx.array:
-        x = x + self.attn(self.norm1(x), tables)
+    def __call__(self, x: mx.array, cos: mx.array, sin: mx.array) -> mx.array:
+        x = x + self.attn(self.norm1(x), cos, sin)
         return x + self.mlp(self.norm2(x))
 
 
@@ -181,8 +182,8 @@ class VisionTower(nn.Module):
         table = self.pos_embed.weight
         positions = (table[tables.indices] * tables.weights[..., None].astype(table.dtype)).sum(axis=0)
         hidden = hidden + positions
-        for block in self.blocks:
-            hidden = block(hidden, tables)
+        for block in compiled_calls(self, self.blocks):
+            hidden = block(hidden, tables.cos, tables.sin)
         return self.merger(hidden)
 
     def grid_tables(self, height: int, width: int) -> GridTables:

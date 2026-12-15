@@ -168,7 +168,7 @@ def load_runner(model_dir: Path, device: str) -> Runner:
 
     from dexter_server.mlx_runner import MlxRunner  # noqa: PLC0415
 
-    return MlxRunner.load(model_dir, mx.bfloat16, CAPTURE_SIZES)
+    return MlxRunner.load(model_dir, mx.float16, CAPTURE_SIZES)
 
 
 @click.group()

@@ -13,6 +13,7 @@ from dexter_mlx.config import (
     POSITION_AXES,
 )
 from dexter_mlx.gated_delta import gated_delta_rule
+from dexter_mlx.layers import compiled_calls
 
 
 @dataclass(frozen=True)
@@ -144,7 +145,9 @@ class GatedDeltaNet(nn.Module):
         batch, length, _ = x.shape
         mixed = self.in_proj_qkv(x)
         padded = mx.pad(mixed, [(0, 0), (shape.conv_kernel - 1, 0), (0, 0)])
-        mixed = nn.silu(mx.conv1d(padded, self.conv_weight.astype(mixed.dtype), groups=mixed.shape[-1]))
+        # The short causal conv runs in float32: in half precision it alone moves a parity fire past 2 px.
+        conv = mx.conv1d(padded.astype(mx.float32), self.conv_weight.astype(mx.float32), groups=mixed.shape[-1])
+        mixed = nn.silu(conv.astype(mixed.dtype))
         query = mixed[..., : self.key_width].reshape(batch, length, shape.linear_key_heads, shape.linear_key_dim)
         key = mixed[..., self.key_width : 2 * self.key_width].reshape(
             batch, length, shape.linear_key_heads, shape.linear_key_dim
@@ -207,6 +210,6 @@ class TextDecoder(nn.Module):
     def __call__(self, embeds: mx.array, positions: np.ndarray) -> mx.array:
         cos, sin = text_rotary_tables(self.shape, positions)
         hidden = embeds
-        for layer in self.layers:
+        for layer in compiled_calls(self, self.layers):
             hidden = layer(hidden, cos, sin)
         return centred_rms_norm(hidden, self.norm.weight, self.shape.eps)

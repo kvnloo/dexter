@@ -317,7 +317,7 @@ def published_mlx():
     from dexter_server.mlx_runner import MlxRunner  # noqa: PLC0415
 
     hub.HF_HUB_OFFLINE = False
-    return MlxRunner.load(download_model_dir(), mx.bfloat16, CAPTURE_SIZES)
+    return MlxRunner.load(download_model_dir(), mx.float16, CAPTURE_SIZES)
 
 
 @pytest.mark.slow
@@ -325,7 +325,7 @@ def published_mlx():
 @pytest.mark.parametrize(
     "index", range(len(EXPECTED)), ids=[want["instruction"] for want in EXPECTED]
 )
-def test_an_mlx_bf16_fire_of_the_published_model_acts_as_its_recorded_run(
+def test_an_mlx_fp16_fire_of_the_published_model_acts_as_its_recorded_run(
     published_mlx, index
 ):
     want = EXPECTED[index]
@@ -342,3 +342,19 @@ def test_an_mlx_bf16_fire_of_the_published_model_acts_as_its_recorded_run(
         np.asarray(got.actions)[:, 2:], np.asarray(want["actions"])[:, 2:]
     )
 
+
+@pytest.mark.slow
+@MAC
+def test_a_half_precision_runner_keeps_the_precision_floor_in_float32(tiny_model):
+    mx = pytest.importorskip("mlx.core")
+    from dexter_mlx.config import FP32_SUFFIXES  # noqa: PLC0415
+    from mlx.utils import tree_flatten  # noqa: PLC0415
+
+    from dexter_server.mlx_runner import MlxRunner  # noqa: PLC0415
+
+    runner = MlxRunner.load(tiny_model, mx.float16, TINY_CAPTURE_SIZES)
+    weights = dict(tree_flatten(runner.backbone.parameters()))
+    floor = {name: value.dtype for name, value in weights.items() if name.endswith(FP32_SUFFIXES)}
+    assert any(name.endswith("linear_attn.conv_weight") for name in floor)
+    assert set(floor.values()) == {mx.float32}
+    assert runner.backbone.language.layers[0].mlp.down_proj.weight.dtype == mx.float16

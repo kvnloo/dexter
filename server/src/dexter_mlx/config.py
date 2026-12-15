@@ -31,6 +31,7 @@ FP32_SUFFIXES = (
     "k_norm.weight",
     "language.norm.weight",
     "linear_attn.norm.weight",
+    "linear_attn.conv_weight",
 )
 
 SIMD_WIDTH = 32
