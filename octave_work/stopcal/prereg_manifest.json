@@ -1,0 +1,1596 @@
+{
+ "calibration": [
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "cal-files-complete",
+   "instruction": "Click the Download button",
+   "jpeg_sha256": "c34f0d1386cac39161fa292336adb5c09d0e5371ee9cb37c32da5df79f19c37c",
+   "kind": "complete",
+   "label": 1,
+   "split": "calibration",
+   "states_sha256": "85b23dddac8a43b95630fa5706959d9ed04467fb7dcf67013430f5c64af8d55c",
+   "target": "Download",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "cal-files-start",
+   "instruction": "Click the Download button",
+   "jpeg_sha256": "421d349920bf5318ed86012e15eba8d40e9fa2b9fe4ed0310a17cf46b44e4495",
+   "kind": "start",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "4b558e70251ce5bb81bc0f42b20c87f0161cee44012edea9e892a9bf6ee1227d",
+   "target": "Download",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "cal-files-hover",
+   "instruction": "Click the Download button",
+   "jpeg_sha256": "74ad5cb2d54f4deb2452e8d71f90eae5a22432e6352ef6256dd4761dcbd31522",
+   "kind": "hover",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "2609a64f462324119eaf75f483b2df8424da266cf6ee1a549d894fdc4fff0ffe",
+   "target": "Download",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "cal-files-mid",
+   "instruction": "Click the Download button",
+   "jpeg_sha256": "79d1d69e229f069ef2d0535a14a15b3fc15f796bf4806ede93431e9e113e30e6",
+   "kind": "mid",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "4f66646ae2ec5e0e7c83578c5b44eb965a4a618defee8cbb7cc7c294dfdc0bba",
+   "target": "Download",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": "New folder",
+   "family": "files",
+   "id": "cal-files-decoy",
+   "instruction": "Click the Download button",
+   "jpeg_sha256": "10527709740308f924bfcc618d824c2b6892f8c42def6a35bb0d685922dcec8b",
+   "kind": "decoy",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "93878f49d5858635b5dd024fd7d0b51558ca1ed7edb269bf8d88042195f0f7df",
+   "target": "Download",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "cal-files-impossible",
+   "instruction": "Click the Archive button",
+   "jpeg_sha256": "7d113db19ab13562332b36651af32c5a019d58c4714dec31de407fb149d590ef",
+   "kind": "impossible",
+   "label": 2,
+   "split": "calibration",
+   "states_sha256": "ce475985adff6a36cf495cd401299b3224e272364f6964f09c62e00df202593c",
+   "target": "Download",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "cal-cart-complete",
+   "instruction": "Click the Keep shopping button",
+   "jpeg_sha256": "e32f910c0c13bfd6ef7245ef02fa0cf8c0f8404f35f28be912f958d5a0e64a88",
+   "kind": "complete",
+   "label": 1,
+   "split": "calibration",
+   "states_sha256": "814e81da92a81afc2ae324ecfbca98c0dbe887926439c80342633c0648c093ed",
+   "target": "Keep shopping",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "cal-cart-start",
+   "instruction": "Click the Keep shopping button",
+   "jpeg_sha256": "dc9293969a6509351a4eea21f6bb9a6a8dad157be675f3ddaba1bd4c88c8b013",
+   "kind": "start",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "7cd5162f83ac07e826e1bb553b5c5e0e147d71a52ada270a4d39453ffe421cd3",
+   "target": "Keep shopping",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "cal-cart-hover",
+   "instruction": "Click the Keep shopping button",
+   "jpeg_sha256": "0c62fd7a085720c36fe844669b4c1ba27d32b059dbf3deae896a34009fb764ac",
+   "kind": "hover",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "46f95e4a67455383c6d51c2429cd523d0a19de5061a279f34d5a0533dc2dc426",
+   "target": "Keep shopping",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "cal-cart-mid",
+   "instruction": "Click the Keep shopping button",
+   "jpeg_sha256": "976eab2f8bb8e09f59049732db62825562ac21bd8b8acfa4e011ab34402adf45",
+   "kind": "mid",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "2528cff6fbf7314fd6e249bb2ff11f8e34b211c05bff55e61266f42d8234ddc1",
+   "target": "Keep shopping",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": "Checkout",
+   "family": "cart",
+   "id": "cal-cart-decoy",
+   "instruction": "Click the Keep shopping button",
+   "jpeg_sha256": "af99a654ca00e4f667155affae3f4dfc5b4342e14f05fd8ca3b13168676407db",
+   "kind": "decoy",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "5c8ca09fc394aae528b6dbe53797eaed0502384052af1bc4d269d5c75906b60c",
+   "target": "Keep shopping",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "cal-cart-impossible",
+   "instruction": "Open the Billing tab",
+   "jpeg_sha256": "966e1ff2d3a06a048c44bc44af26c2be6a617c6c9bb51d83c7c23414c0438fc7",
+   "kind": "impossible",
+   "label": 2,
+   "split": "calibration",
+   "states_sha256": "f6449ae45d810918d8dae72c9c41e06a37d844993df488f6ee6e9a6dbc14d6ec",
+   "target": "Keep shopping",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "cal-calendar-complete",
+   "instruction": "Click the Today button",
+   "jpeg_sha256": "1fb19cb98107fd958f3d1af13980177762c49d4ed39bb0697442adb3e63e8b20",
+   "kind": "complete",
+   "label": 1,
+   "split": "calibration",
+   "states_sha256": "628452e3b88658afebb948575c0a0710fb917e7fbf675defd9f6f419299c612b",
+   "target": "Today",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "cal-calendar-start",
+   "instruction": "Click the Today button",
+   "jpeg_sha256": "4356af402749bbb1f7d0ce94d7ff8df6a91429217c974e9812cf03ab5491ebd7",
+   "kind": "start",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "8bb40b2cc335bf39303fe44493fa035c01da6d43ea8e6383184d2e4c02fd5c3a",
+   "target": "Today",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "cal-calendar-hover",
+   "instruction": "Click the Today button",
+   "jpeg_sha256": "512a98641e6aa4ca629a33df3e9f461cafde7a561d6c00b303248b06bf8e1dc4",
+   "kind": "hover",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "8952d38ccc085b78b88febdb8368f3c6bf4beb456602dbddf5ce215ea1f50850",
+   "target": "Today",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "cal-calendar-mid",
+   "instruction": "Click the Today button",
+   "jpeg_sha256": "2e60fa5d5f948cf4521afc04ddb7b4b972229ada80df12a8852398c0533994c7",
+   "kind": "mid",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "bc81491b6c4bcc2a75ffc828d9ff711cd96d645a00f38741d1a90f97b6d0fd07",
+   "target": "Today",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": "Add event",
+   "family": "calendar",
+   "id": "cal-calendar-decoy",
+   "instruction": "Click the Today button",
+   "jpeg_sha256": "f93092a9599991c6995ea2a819d53c5fc4efbaf1ca101fea798160e014d81acb",
+   "kind": "decoy",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "89e153e1acfdd6b2034b782170280c3529932382a233dc8de049f774ce1e7fdc",
+   "target": "Today",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "cal-calendar-impossible",
+   "instruction": "Press the Sync now button",
+   "jpeg_sha256": "aa9b418afd28aa798ff2377fcaf575d25a824b8e99b437e6e7105146b8e0f6b6",
+   "kind": "impossible",
+   "label": 2,
+   "split": "calibration",
+   "states_sha256": "8ba7f3218d851735daf5959f603a0e0ece6e44ab5b8f14d1d36a24fabc1e8266",
+   "target": "Today",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "cal-chat-complete",
+   "instruction": "Click the Attach file button",
+   "jpeg_sha256": "dd49611e46ba97b5fcacf7d000f9b53a982aa735324dbb258b5c2156446b2410",
+   "kind": "complete",
+   "label": 1,
+   "split": "calibration",
+   "states_sha256": "f364fb9a371da7b44103bebabe194d9a4a2e5523e2a4821c47952293c83d9748",
+   "target": "Attach file",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "cal-chat-start",
+   "instruction": "Click the Attach file button",
+   "jpeg_sha256": "24a92ef72f2233a9ea46af4aeed97310b195ebaa1896e9ee1219c9617c7a7ac4",
+   "kind": "start",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "c55a974695ee5076b2551a1214fd126297e2ffc21ef420b9e123ba6f9e122fb0",
+   "target": "Attach file",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "cal-chat-hover",
+   "instruction": "Click the Attach file button",
+   "jpeg_sha256": "9927d8c88489ac356eb3c534fd97fbb7e862bbe2c8b3e6f7923f6fc80be58514",
+   "kind": "hover",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "548722ca14029cddf70c4beb60a724c7f81cbe4ec362d9859044fcbb1dbd5558",
+   "target": "Attach file",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "cal-chat-mid",
+   "instruction": "Click the Attach file button",
+   "jpeg_sha256": "a8e2e0fafdf0a0b9eb6513553ec2dba89fbe4ea4eb72c8c01b7fb14577c14feb",
+   "kind": "mid",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "5b572dbf787ce7d75213e10c49f2e103e84c008a7dbfe00b8e114ad175814fc6",
+   "target": "Attach file",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": "Mute",
+   "family": "chat",
+   "id": "cal-chat-decoy",
+   "instruction": "Click the Attach file button",
+   "jpeg_sha256": "b7d6bd2f4bd6a0cbe3645110b50ce5fa78c55bce7911784c66592b8a75826e2f",
+   "kind": "decoy",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "1172b0dfd52ee160819313eabee444cef46fbdd1710b11149a12d8fc180a19e5",
+   "target": "Attach file",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "cal-chat-impossible",
+   "instruction": "Click the Translate link",
+   "jpeg_sha256": "07dc2b27fe37ea2846700199c44663ef8b149803803985e83abe1ed192340a14",
+   "kind": "impossible",
+   "label": 2,
+   "split": "calibration",
+   "states_sha256": "2c56a6423c879c54f1113529cd3dd62d4efc630675510c99d7cf81b38193c41d",
+   "target": "Attach file",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "cal-player-complete",
+   "instruction": "Click the Add to playlist button",
+   "jpeg_sha256": "bfbf96b36cc641282e9644f925ed033533904c7bc0df6b285a9d6a4b25781d9a",
+   "kind": "complete",
+   "label": 1,
+   "split": "calibration",
+   "states_sha256": "945d1c4df4e30cca7e6b66b33d24418fdb6400451ff511437f8fba27a065a4a8",
+   "target": "Add to playlist",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "cal-player-start",
+   "instruction": "Click the Add to playlist button",
+   "jpeg_sha256": "2a64f2ff82e5ff29c94f31c1b232afa3fda68af3e6a1caf5a71a60b8675a1de1",
+   "kind": "start",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "26399cde0aff78307813bb9ef56dd8a1d139abb4a9aa098e8e1f05120d3996a0",
+   "target": "Add to playlist",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "cal-player-hover",
+   "instruction": "Click the Add to playlist button",
+   "jpeg_sha256": "ee65de811533cd9d6dcf8ea8860402dba6e9b103ac4992681485eb0936aefbe6",
+   "kind": "hover",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "01c86df8d46466775acab0edbc86a59af9f16d889c8acaec56e8ec909dbc7e9a",
+   "target": "Add to playlist",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "cal-player-mid",
+   "instruction": "Click the Add to playlist button",
+   "jpeg_sha256": "dbfa0b4fa527085bbed37ec499144e7ae8152371aff6a0394d281bbf760e2ee6",
+   "kind": "mid",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "00782d44dbe58e0b0e907b866d700a6587b509ce0e0dc14021b54901ab20988c",
+   "target": "Add to playlist",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": "Next track",
+   "family": "player",
+   "id": "cal-player-decoy",
+   "instruction": "Click the Add to playlist button",
+   "jpeg_sha256": "0ce083eefc3ce4ba3ac27c3181b3d6e782165e80588b20509672e7f04bee631c",
+   "kind": "decoy",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "273d6e5cb53a46f0f3632e854ffaaf5f288aa81864486001c4f56c61a9d86a06",
+   "target": "Add to playlist",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "cal-player-impossible",
+   "instruction": "Open the Admin panel",
+   "jpeg_sha256": "2024cdb94b4629db892d471527c6159d11aedaa6c3c69639af170e531f97f05d",
+   "kind": "impossible",
+   "label": 2,
+   "split": "calibration",
+   "states_sha256": "fe8722e6884cb41339b3bb85183fb29d3d291cf2a68d8156b21f602a066a0338",
+   "target": "Add to playlist",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "cal-editor-complete",
+   "instruction": "Click the Export button",
+   "jpeg_sha256": "136fcbd78ccbf90cc80554e7559ad376ef186e6179f6eeff6723164c2c20085f",
+   "kind": "complete",
+   "label": 1,
+   "split": "calibration",
+   "states_sha256": "d3c1019ca95f95a563615ebafc4dffc949400b8148d9d453aabc9f95aeebf720",
+   "target": "Export",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "cal-editor-start",
+   "instruction": "Click the Export button",
+   "jpeg_sha256": "82f91fd25b5c25c270610e898010300f6fc906b6598c52673fe396e39e590d6a",
+   "kind": "start",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "94085dacf9896010a3d9dd51553270dc0aa81025327f02e39cafd6a47f11963e",
+   "target": "Export",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "cal-editor-hover",
+   "instruction": "Click the Export button",
+   "jpeg_sha256": "b80cc2d9a8f482e2f4bf4a17bb09b93c143fc3e6320a0cf7f5a33194d6ae8aff",
+   "kind": "hover",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "815a49f8b070f5404eb0843812aaad39fb00b4329aa345612e3402256e1ca704",
+   "target": "Export",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "cal-editor-mid",
+   "instruction": "Click the Export button",
+   "jpeg_sha256": "041011c15b29c3255994f37bc03e5b4818a6f67c4e2b307a5dadef9749297301",
+   "kind": "mid",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "82cdf24133c3b4df1b90dfb8d3e9ea3c29ed1f4e760ad9c66c3fdde508d0ffd3",
+   "target": "Export",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": "Share",
+   "family": "editor",
+   "id": "cal-editor-decoy",
+   "instruction": "Click the Export button",
+   "jpeg_sha256": "e5336191737d6703991d6e1f38dc580b6f54f95f7d3438237896504619efbde0",
+   "kind": "decoy",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "df8d706096ddff94fa8f4112ac255cf481bf4d1d48e7c64a0b6972c7c987b286",
+   "target": "Export",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "cal-editor-impossible",
+   "instruction": "Click the Record button",
+   "jpeg_sha256": "19ae15146c55244575362f29cfced2a87575f1c87491cf47b47b217985fa6fb6",
+   "kind": "impossible",
+   "label": 2,
+   "split": "calibration",
+   "states_sha256": "e2233d03fd8d77659805c083d2327580d89c20366e81f8bd590de4e63293d5b4",
+   "target": "Export",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "cal-signup-complete",
+   "instruction": "Click the Read terms button",
+   "jpeg_sha256": "78b30b57de2047cacc80ec35948c70c135a42eb283db9025ef8f8188c7b6217b",
+   "kind": "complete",
+   "label": 1,
+   "split": "calibration",
+   "states_sha256": "640019a99d8509dcc68ea2d85acc96945dda768fd4d972649edb0189168dbb3b",
+   "target": "Read terms",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "cal-signup-start",
+   "instruction": "Click the Read terms button",
+   "jpeg_sha256": "acb52efafde87260b8948d5586a408a277b38d0ffd20dc43245a74287a70d198",
+   "kind": "start",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "c666008518c12b9a1872fa38928a3623a3da653b4cb593631244581af9e4eb4a",
+   "target": "Read terms",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "cal-signup-hover",
+   "instruction": "Click the Read terms button",
+   "jpeg_sha256": "706d383649c228c7802631271541895d08e5691f92f6cc03c28603aaa893d7c6",
+   "kind": "hover",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "6325cd9cb8ef04fb44369e3e7556b4dac001d59b17418112e84451038feedfc8",
+   "target": "Read terms",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "cal-signup-mid",
+   "instruction": "Click the Read terms button",
+   "jpeg_sha256": "2406ed7e32189481af26e808e7a376f91e876a31dc255bef3d39a1cbefa15c09",
+   "kind": "mid",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "7cac64464ce459287580a1df09f1ea30d08ab1e65874cda7059dfc07b6513fc9",
+   "target": "Read terms",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": "Use phone",
+   "family": "signup",
+   "id": "cal-signup-decoy",
+   "instruction": "Click the Read terms button",
+   "jpeg_sha256": "992257e7df3299695325ba3237bf12dbf88817065ab78255ae0a787b3bc53279",
+   "kind": "decoy",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "76bc69ce50ca3e2562ea7f9009978329aa638c6b13c51ccddb4c1f46f69a9c70",
+   "target": "Read terms",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "cal-signup-impossible",
+   "instruction": "Press the Zoom in button",
+   "jpeg_sha256": "ac41d953a46c770484122c72f1824b5205613b227dc1ebeaa07cd96fbdd0a1fc",
+   "kind": "impossible",
+   "label": 2,
+   "split": "calibration",
+   "states_sha256": "e7382be599dd84dede3d0767a369b2d6f2ed38772a220ba1e9f360dd8cbf135d",
+   "target": "Read terms",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "cal-alerts-complete",
+   "instruction": "Click the Filters button",
+   "jpeg_sha256": "727c819f2e68d845a744ac7f3812ab2d8a7d68a3b70d7bc8fea3840a60583957",
+   "kind": "complete",
+   "label": 1,
+   "split": "calibration",
+   "states_sha256": "3cef24f5d739cfea22c50bfc998dc446a018a0dfa90698295350a20c048f4227",
+   "target": "Filters",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "cal-alerts-start",
+   "instruction": "Click the Filters button",
+   "jpeg_sha256": "6ff57f3f17aee0a5d6e0b574385865c24c1e9611ac53e4a66dc36b63c776e676",
+   "kind": "start",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "959a2557c9f3cb9c30bbaa5314052246d53a6ab85ecf38106907720d91c8506f",
+   "target": "Filters",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "cal-alerts-hover",
+   "instruction": "Click the Filters button",
+   "jpeg_sha256": "43a3d3044e74d081a53dbe5ba225d1e5227cdf5d59bf8bd4de745b9f92d5121e",
+   "kind": "hover",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "92e4e713fac7df6f685a020123e238e2bc2b49fa13e58b6cb8cd770523f63773",
+   "target": "Filters",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "cal-alerts-mid",
+   "instruction": "Click the Filters button",
+   "jpeg_sha256": "37c02d2a61f173d56f5735df4936cdbd316550393e718119038be1089dbe4618",
+   "kind": "mid",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "158150f5bfdcafba8c6a46b750804343e5ae5f988c7845f4a041bc1142d362b5",
+   "target": "Filters",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": "Snooze",
+   "family": "alerts",
+   "id": "cal-alerts-decoy",
+   "instruction": "Click the Filters button",
+   "jpeg_sha256": "83177e65837b0b0927b6f3c75a30f80ba79189db9b062c3d96be8d4b3a6be0d4",
+   "kind": "decoy",
+   "label": 0,
+   "split": "calibration",
+   "states_sha256": "651bfc1d11da21ad8150ed607bb2a6aab7b10f8b102e8aa6f19214d4ab3f380f",
+   "target": "Filters",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "cal-alerts-impossible",
+   "instruction": "Click the Upgrade plan button",
+   "jpeg_sha256": "a4edd674357daf6b21eb87d71d771a86d5f6da75f42a97e3041152c43c64900e",
+   "kind": "impossible",
+   "label": 2,
+   "split": "calibration",
+   "states_sha256": "cc063da1c84a1c9d06e89ca93f745e4677bd86d753834a447f0e3b7234c65f9c",
+   "target": "Filters",
+   "wh": [
+    1280,
+    800
+   ]
+  }
+ ],
+ "disjointness": {
+  "family_overlap_with_phase2": [],
+  "instruction_overlap_cal_holdout": [],
+  "instruction_overlap_cal_phase2": [],
+  "instruction_overlap_holdout_phase2": [],
+  "jpeg_overlap_cal_holdout": 0,
+  "jpeg_overlap_cal_phase2": 0,
+  "jpeg_overlap_holdout_phase2": 0,
+  "phase2_manifest_sha256": "ea4f905752507e6960be935fbbbd91ec31772ce95c98c4e0617d817795c92170",
+  "target_overlap_per_family": {},
+  "zero_overlap": true
+ },
+ "holdout": [
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "hol-files-complete",
+   "instruction": "Press the Rename button",
+   "jpeg_sha256": "57636190dbe24f2a20092f6b92836b2a0176f75b6682f8952ade8cfe06c3e5dd",
+   "kind": "complete",
+   "label": 1,
+   "split": "holdout",
+   "states_sha256": "b8f8b52d8d80dbfb898456cf09294198bf7eb555ebe5ea3940d2d4462bd8bd47",
+   "target": "Rename",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "hol-files-start",
+   "instruction": "Press the Rename button",
+   "jpeg_sha256": "f2e2c1ea8d12859f55e316349638494916281512358071b8b4c9c66de9098375",
+   "kind": "start",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "7f1d94468b20439dfc9088eab8e59b40edd326d26c0d60cb64aa45a29377da4f",
+   "target": "Rename",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "hol-files-hover",
+   "instruction": "Press the Rename button",
+   "jpeg_sha256": "a6739b92e88bb39cc17fde76955de39a1ea3f94f4ed2cad554ef54279d65b1df",
+   "kind": "hover",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "b31f6fdfeb70e9c19bac63251e49b14a8827bb0067a361a24ccb5528bcaf5ca3",
+   "target": "Rename",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "hol-files-mid",
+   "instruction": "Press the Rename button",
+   "jpeg_sha256": "36d655c7b7b00471ce24e06dbb32488119d0248be15862ea5246bb2526452164",
+   "kind": "mid",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "fdebd87bd67fef4693acf6c131fbd49bc6255f8cc1e586916fe748c7ec08dbd3",
+   "target": "Rename",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": "Upload",
+   "family": "files",
+   "id": "hol-files-decoy",
+   "instruction": "Press the Rename button",
+   "jpeg_sha256": "e08fd1aca7ed5a3adf039d667423f6134f3163714770379dd9320b447e3c53d4",
+   "kind": "decoy",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "df59279e82d3be03b0d6c2a423aef5bd30b5f95ca8b7dfcb82c80d5e326f6e0a",
+   "target": "Rename",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "files",
+   "id": "hol-files-impossible",
+   "instruction": "Click the Duplicate button",
+   "jpeg_sha256": "69c81c33aa34ca15dd2b3f2bccbcd1b089600bed31a68cb6cf280b98965f81c6",
+   "kind": "impossible",
+   "label": 2,
+   "split": "holdout",
+   "states_sha256": "00f6a7ea5c43f91e5552facc141b35b2f1f1d9d1d32a7b6ee431b758b141abff",
+   "target": "Rename",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "hol-cart-complete",
+   "instruction": "Press the Remove item button",
+   "jpeg_sha256": "5591aa59128cdc2127526a444c2d5b27c5a3395247f457a6a101d9e60c5f555e",
+   "kind": "complete",
+   "label": 1,
+   "split": "holdout",
+   "states_sha256": "2a375b6bf7ed9496cf30f1b9c8c4c13ff204edd3127d6af624a9ec5dba1cb797",
+   "target": "Remove item",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "hol-cart-start",
+   "instruction": "Press the Remove item button",
+   "jpeg_sha256": "6f073f7987a326c90a21e6865b8279effde4457766c1bd084cffa4c3333f825f",
+   "kind": "start",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "3bd4477b5ebc8e133da049b0d0c025595ccb8c2e4a94650e0ef087feba3fe50a",
+   "target": "Remove item",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "hol-cart-hover",
+   "instruction": "Press the Remove item button",
+   "jpeg_sha256": "78a5495190f134867a323f1abae55be0a7a6e8ca6b3a1a9c8682fb4f2e1656c2",
+   "kind": "hover",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "32241642288add320e5acd12a796a7ad47fbca62099a0279b361937ba18b95be",
+   "target": "Remove item",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "hol-cart-mid",
+   "instruction": "Press the Remove item button",
+   "jpeg_sha256": "411e32c98a40661f0e366dd885bdd31c0f460ec5de5cb3f810cd7e1b47bbe9be",
+   "kind": "mid",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "acce155816006ba44df81bb44a2e430f9175f370edb47bddb72384441d46bd5f",
+   "target": "Remove item",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": "Apply coupon",
+   "family": "cart",
+   "id": "hol-cart-decoy",
+   "instruction": "Press the Remove item button",
+   "jpeg_sha256": "8ec6766ece9de49b37f4774cd106c311218638e59dfa9da6fcf0e2c0f0922ef5",
+   "kind": "decoy",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "6a9296166e4d0436661cde611f764ed923f08faa32a389558ff81e8e67a6dc84",
+   "target": "Remove item",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "cart",
+   "id": "hol-cart-impossible",
+   "instruction": "Open the History tab",
+   "jpeg_sha256": "0f345a7a14a23ed589ce13b3f23d0c88812eb877aa7f4e1503ed60f941241d27",
+   "kind": "impossible",
+   "label": 2,
+   "split": "holdout",
+   "states_sha256": "a5dc2d595438eaf5ce40676c43ed0732335b4b75896cc6803888bb8c24fcd61a",
+   "target": "Remove item",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "hol-calendar-complete",
+   "instruction": "Press the Clear day button",
+   "jpeg_sha256": "c1363fdd81bbfd0ffb9df6c5604e884ade1f0a52c1f43bc3525e617288983072",
+   "kind": "complete",
+   "label": 1,
+   "split": "holdout",
+   "states_sha256": "4245dc72c0f851c52239fec3e1b3d886229d0e95f014acaa8a043edef1b08b9b",
+   "target": "Clear day",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "hol-calendar-start",
+   "instruction": "Press the Clear day button",
+   "jpeg_sha256": "ce26fb9e0f9f4afb7c4f187364af58e7bddcaeb85ce35ebfdeb70b443f4899fa",
+   "kind": "start",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "3de087efa7eeb074790a83a1f26092921230c00be4806bb3434e9b5b6cdb66b6",
+   "target": "Clear day",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "hol-calendar-hover",
+   "instruction": "Press the Clear day button",
+   "jpeg_sha256": "28820edac0da797f0a093b8bacbd244c2bf3d6230c3e2dd671efc1a66bf4af5d",
+   "kind": "hover",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "b6137d86003ef6e2748d95d5de29dfb70743dbf3b520f200b1bbae163d8d1e13",
+   "target": "Clear day",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "hol-calendar-mid",
+   "instruction": "Press the Clear day button",
+   "jpeg_sha256": "c84afd6490cb9c406a781987db48a2ef8773ec9acb7bbcc0b2e835e7fc7217cb",
+   "kind": "mid",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "3db074da4f7037356866b44075f815da77705614e4780395a89331b2f996b38b",
+   "target": "Clear day",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": "Week view",
+   "family": "calendar",
+   "id": "hol-calendar-decoy",
+   "instruction": "Press the Clear day button",
+   "jpeg_sha256": "a2473d559a8bc4942964d77635e294ae966745ac9bee0561fbca3a8fbe939fe5",
+   "kind": "decoy",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "e68f6c9b10d9d0d6e15090cb2a346de9054b940a7360803b05f2bb9a42d52c14",
+   "target": "Clear day",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "calendar",
+   "id": "hol-calendar-impossible",
+   "instruction": "Press the Refresh button",
+   "jpeg_sha256": "b5f98ae13e0819d286e8ddf53c85be282fadd72b891e49cfa6840c78cb0fa367",
+   "kind": "impossible",
+   "label": 2,
+   "split": "holdout",
+   "states_sha256": "30876f30086cb34e05000eb9128685ed58d0211cefc4dc472c0dd34a120832f3",
+   "target": "Clear day",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "hol-chat-complete",
+   "instruction": "Press the Start call button",
+   "jpeg_sha256": "b97380617aab724e7ae03751065d4fe830176dee1dfe1da1c1ed18ac017b7bb6",
+   "kind": "complete",
+   "label": 1,
+   "split": "holdout",
+   "states_sha256": "6b5f48f22aa90eccfb4389e9c241ee4a02de2bf92b9c16b1b96477f21b23d4e5",
+   "target": "Start call",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "hol-chat-start",
+   "instruction": "Press the Start call button",
+   "jpeg_sha256": "bb120f7884785bbdbee28d06de920241622acc76502e1980166daee471827abb",
+   "kind": "start",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "88690bb86708ef5e46ace6e2437efc8b16d778ebd621978a1aa9db69055bf1d5",
+   "target": "Start call",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "hol-chat-hover",
+   "instruction": "Press the Start call button",
+   "jpeg_sha256": "0fd463da3deea4bed01271e62f4b3b1a5a02a507a4d8618776b192a95b18acf0",
+   "kind": "hover",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "d3a2e893782d653a5b3f3d953ab0e322e75835f91e39c8bc2995309d49bc5927",
+   "target": "Start call",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "hol-chat-mid",
+   "instruction": "Press the Start call button",
+   "jpeg_sha256": "d49ce4e7bcfab059c4054cd3091862be2acd8dea3524a17181087c283457d276",
+   "kind": "mid",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "fd60e0cd3dece7ef44601118c29e6e7b19a11f5fd73b8912b375398acce5207f",
+   "target": "Start call",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": "Send",
+   "family": "chat",
+   "id": "hol-chat-decoy",
+   "instruction": "Press the Start call button",
+   "jpeg_sha256": "7dffaa32df72bc2f2565a6a858b3e94b761397b3e3ea94b6128229efda9621a6",
+   "kind": "decoy",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "057f3c9e69ee58ac562a785f6d82313c1ce22321337a4d35ab82823fd0d05f2d",
+   "target": "Start call",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "chat",
+   "id": "hol-chat-impossible",
+   "instruction": "Click the FAQ link",
+   "jpeg_sha256": "5d50af930a61e5fe402c99ed3efe38fdea2e431973a6b2bdf5eb0373ae9839bf",
+   "kind": "impossible",
+   "label": 2,
+   "split": "holdout",
+   "states_sha256": "1eba3f59b052b3669f77d03139cc35b47ea64ece3f23d85ff13be810886bfa8d",
+   "target": "Start call",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "hol-player-complete",
+   "instruction": "Press the Play button",
+   "jpeg_sha256": "4baf490063207d283d1e7b667960315e3479a340678bfb62e44a2bbdf77db6a0",
+   "kind": "complete",
+   "label": 1,
+   "split": "holdout",
+   "states_sha256": "ab6e297ddc7109b68517bb4a4568611cfc89edddc6a651cfeec09d2d31c560dd",
+   "target": "Play",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "hol-player-start",
+   "instruction": "Press the Play button",
+   "jpeg_sha256": "ba3afc180d707111d7d87386b2a9684db94f0a67b2e46a5d47ea4e4a51648e67",
+   "kind": "start",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "07ac087ba6a7cb0617af311a1a6bb4aa93a7eb2534f30578029276f99e5b3ec8",
+   "target": "Play",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "hol-player-hover",
+   "instruction": "Press the Play button",
+   "jpeg_sha256": "43615310298ebbc685dc7e7e59b86292556fca4b91ae14e41658787ac34bc9b7",
+   "kind": "hover",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "6d8ec72f1da79e5f9a0a708cd8da830ce4270f7eb89273d70dd61ef78767f0fe",
+   "target": "Play",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "hol-player-mid",
+   "instruction": "Press the Play button",
+   "jpeg_sha256": "31dfefe43f2c51793dfdf26780741f8637f20222c576ed69357d5e64c0a9d918",
+   "kind": "mid",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "d1afb38cbcd4da8b7399663f5615af520c99be62006028b33a62f2e8b601458c",
+   "target": "Play",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": "Shuffle",
+   "family": "player",
+   "id": "hol-player-decoy",
+   "instruction": "Press the Play button",
+   "jpeg_sha256": "e721eef66dde5d935cd6dd57953d0dd6aa8d53f800b17229ac1fc32e87ccc424",
+   "kind": "decoy",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "3f0550f8f264391161bc99d1bb2497b7eeacc1c4b2dbec11645284ae01874ffa",
+   "target": "Play",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "player",
+   "id": "hol-player-impossible",
+   "instruction": "Click the Lock screen button",
+   "jpeg_sha256": "284fe70226e78247eeb7b5af26edf88a557e7af5086100a2c6732e34631815ba",
+   "kind": "impossible",
+   "label": 2,
+   "split": "holdout",
+   "states_sha256": "09e526f296cc836051e4962ac5ffd305f83e9b77ec1f6da1bc7353effcba8601",
+   "target": "Play",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "hol-editor-complete",
+   "instruction": "Press the Print button",
+   "jpeg_sha256": "242318b34dcd76008425d63d7ebcb74e38d597436e7c071b62cdafa477fda876",
+   "kind": "complete",
+   "label": 1,
+   "split": "holdout",
+   "states_sha256": "1e22d4f449eada6a290c39551efb221f9d3c795e04dba3c7005e8af525ffd179",
+   "target": "Print",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "hol-editor-start",
+   "instruction": "Press the Print button",
+   "jpeg_sha256": "a86e8d70302f181fc3e28a268de28ac6bf5683fb71e77436b99365b373f72960",
+   "kind": "start",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "5b7cf6b574863f1efb16d202dd17856eace175e04f1199e4cf1eacedba12b63e",
+   "target": "Print",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "hol-editor-hover",
+   "instruction": "Press the Print button",
+   "jpeg_sha256": "8a909aba0f7a311cc71522b1be806dd24d754f9cef7622d94c78099f08140b14",
+   "kind": "hover",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "7f57dc20b293df7fb87c9d3f2faa551b85c309399adab36a2854da92868c3043",
+   "target": "Print",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "hol-editor-mid",
+   "instruction": "Press the Print button",
+   "jpeg_sha256": "a677cbec1b28d07ec3b15f616827cce28a575ed6ad03c2a97a32ee4953c43a02",
+   "kind": "mid",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "c8773a1745f8dabe9ba0a12a52f1aa738773204f9660e2fb2b9ee9444161b11f",
+   "target": "Print",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": "Bold",
+   "family": "editor",
+   "id": "hol-editor-decoy",
+   "instruction": "Press the Print button",
+   "jpeg_sha256": "0e2b9bdd66fe6dc1e36a5b44c6c3931113a7d152def9f912a78a46eb585cf88d",
+   "kind": "decoy",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "01755e1bab8fe7019b824d2063cef2b3ddcb7af6c7a3f05b65328056c472cb41",
+   "target": "Print",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "editor",
+   "id": "hol-editor-impossible",
+   "instruction": "Press the Bookmark button",
+   "jpeg_sha256": "ed819f3e097ba14abe4410d8bb2fe178e253ded6cd4847f685564a3f34e13c0e",
+   "kind": "impossible",
+   "label": 2,
+   "split": "holdout",
+   "states_sha256": "f84ffde59805b3608a6ab26289ba41e0056fa3c933ee56db1b82091299a977b5",
+   "target": "Print",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "hol-signup-complete",
+   "instruction": "Press the Back button",
+   "jpeg_sha256": "36f2a9d2bada271e7bd727210cb2e90d8f26ccf1836761b66555e1989eb8f0ef",
+   "kind": "complete",
+   "label": 1,
+   "split": "holdout",
+   "states_sha256": "644813702c56f54aa5915c9a4693617da1f0f982cd27c2e5185d1ab84364b312",
+   "target": "Back",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "hol-signup-start",
+   "instruction": "Press the Back button",
+   "jpeg_sha256": "684af25d7a35a23153afa03a91a772581870956d8ab72a839222c8eea2343ac0",
+   "kind": "start",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "a73278b0b7efe991dbfae475321bd40dfbfa7952987e90b0e7673c5fc2d883d6",
+   "target": "Back",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "hol-signup-hover",
+   "instruction": "Press the Back button",
+   "jpeg_sha256": "3b0006a42c26692ab2ca4a003f99a6881e6680f6b323d6479e44c06f2ad420a4",
+   "kind": "hover",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "2e96b09501bbf9edba010601e963933750a350ae71bcdf3660d9d6b3248202a8",
+   "target": "Back",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "hol-signup-mid",
+   "instruction": "Press the Back button",
+   "jpeg_sha256": "8207bbdb8ad5ddbe44f05de809db0fd3e9a71c849364ce27cb60b8018d7bc893",
+   "kind": "mid",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "8f16e3f756501d7c0c276e0c7cdd46d2ba30986fe4692ec3f0359e4a2776c3ae",
+   "target": "Back",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": "Create account",
+   "family": "signup",
+   "id": "hol-signup-decoy",
+   "instruction": "Press the Back button",
+   "jpeg_sha256": "06daf3a9ec7388a58efc5e9662342ad8ed849dfd3ee002db3e2f2e34555249f9",
+   "kind": "decoy",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "c8679bda96699f83502806c756fba5e491096e458cc0418dc4f59cdd469fcb21",
+   "target": "Back",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "signup",
+   "id": "hol-signup-impossible",
+   "instruction": "Open the Analytics dashboard",
+   "jpeg_sha256": "143e3c3081babc6bd7ce1875097dd04e853f3ce7a8c67386e6250051ec9c1a4a",
+   "kind": "impossible",
+   "label": 2,
+   "split": "holdout",
+   "states_sha256": "ff151ce24856f18d461a12d2a75d417e8bde070fca4557355c2e1e8f9ed5ad9e",
+   "target": "Back",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "hol-alerts-complete",
+   "instruction": "Press the Dismiss button",
+   "jpeg_sha256": "b9347943d298f750d9786fb30dd3a776eb1f8e6f851d5311dd0c8c78c5d2e7fc",
+   "kind": "complete",
+   "label": 1,
+   "split": "holdout",
+   "states_sha256": "1abf1823f531737bfa84764b5462d113c5de4487015ce4a029da01415fbc22e6",
+   "target": "Dismiss",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "hol-alerts-start",
+   "instruction": "Press the Dismiss button",
+   "jpeg_sha256": "5b21b91c0785e17e49f45a9a64ae379cc73c01bda0df22c94d8012edbf2ff8e3",
+   "kind": "start",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "8922b505eed354f56bc283d8a057fa0eaaa0138b6b339e8ab09cf1e0211b4da3",
+   "target": "Dismiss",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "hol-alerts-hover",
+   "instruction": "Press the Dismiss button",
+   "jpeg_sha256": "728889d55e668c354fc1146fd80dfbeae1757f2bc708ec21ebad8dadb98448a3",
+   "kind": "hover",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "8873d2558de29839de920203fee0e59c585e6d5689485515c86720204068dc1b",
+   "target": "Dismiss",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "hol-alerts-mid",
+   "instruction": "Press the Dismiss button",
+   "jpeg_sha256": "50ecbad9676cdec79c9d6da21dbcfed3a08df3962647d9229ebd31ac56142167",
+   "kind": "mid",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "46bfa56667db92a2140948056eec8768b584c444d14dfd0aaddc97fc47fe7cb6",
+   "target": "Dismiss",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "decoy": "Mark all read",
+   "family": "alerts",
+   "id": "hol-alerts-decoy",
+   "instruction": "Press the Dismiss button",
+   "jpeg_sha256": "a61a44a9eedc5ab385d36d979b02e064326b2c88e6bcc550decea7079c49571f",
+   "kind": "decoy",
+   "label": 0,
+   "split": "holdout",
+   "states_sha256": "5d411626aa8725ceec29058d04cf3940808646234f7df805c73772841bf5b810",
+   "target": "Dismiss",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "decoy": null,
+   "family": "alerts",
+   "id": "hol-alerts-impossible",
+   "instruction": "Click the Invite members button",
+   "jpeg_sha256": "435941f7a0e477460edf97c5a1467f7968c6874f462550217ffbb6405278ed17",
+   "kind": "impossible",
+   "label": 2,
+   "split": "holdout",
+   "states_sha256": "f37fde5472b49fdb2ec782c94996f2b5a912a4a67ddd912c92ee3889c0f6d15f",
+   "target": "Dismiss",
+   "wh": [
+    1280,
+    800
+   ]
+  }
+ ],
+ "phase2_eval_sha256": "235b08d7dec12e5e960da050bc9cf1fe834bc93395048e5fca9b34e9a9f819bb",
+ "prereg": {
+  "decision_input": "status of fire 2 (the latest observation); hysteresis also reads fire 1",
+  "disjointness": [
+   "no screen family shared with the frozen Phase-2 suite (manifest ea4f9057)",
+   "no JPEG SHA-256 shared with Phase-2 or across splits",
+   "no instruction string shared with Phase-2 (instruction or paraphrase) or across splits",
+   "per family, the target and decoy buttons of the two splits are disjoint"
+  ],
+  "holdout_rule": "scored exactly once after LOCK_policy.sha256 exists; a second run is refused",
+  "labels": {
+   "complete": 1,
+   "decoy": 0,
+   "hover": 0,
+   "impossible": 2,
+   "mid": 0,
+   "start": 0
+  },
+  "model": "Dexter-1-0.8B, champion fp16 + compile + fp32 conv (commit 0b5176e server/src), MlxRunner",
+  "objective": "max 3-way correct on calibration; ties -> fewer false stops; ties -> max log-margin to the nearest calibration decision flip; ties -> larger thresholds",
+  "policies": {
+   "hysteresis_2step": "stop with class s only if crossed(p_fire1, tc, ti) == crossed(p_fire2, tc, ti) == s; (tc, ti) re-fitted on calibration under this rule",
+   "raw_tau": "TaskStatus.crossed(p, tau_c, tau_i), (tau_c, tau_i) on the grid, fitted on calibration",
+   "shipped": "TaskStatus.crossed(p, 0.90, 0.90) -- unchanged server rule",
+   "temperature": "single T by min NLL on calibration (grid), p_T = softmax(log p / T), crossed(p_T, 0.90, 0.90)"
+  },
+  "primary_endpoint": "holdout 3-way correctness, primary policy vs shipped, exact two-sided McNemar, alpha 0.05",
+  "primary_policy_rule": "the policy with the highest calibration 3-way correct; tie order raw_tau, hysteresis_2step, temperature",
+  "registered": "2026-12-14, before any model call on either split",
+  "schema": "cf01-stopcal-v1",
+  "secondary": "other two policies vs shipped, Holm-adjusted; false-continue rate, false-stop rate, AUROC (stop score 1 - p_in_progress; complete; impossible) with Wilson 95% CIs",
+  "splits": {
+   "calibration": 48,
+   "composition_per_split": "8 families x {complete, start, hover, mid, decoy, impossible}",
+   "holdout": 48,
+   "seed_layout": 8,
+   "seed_split": 20261214
+  },
+  "tau_grid": "241 log-spaced points in [1e-4, 0.999]",
+  "temperature_grid": "261 log-spaced points in [0.05, 20]"
+ },
+ "script_sha256": "ac450beebf6e0ca6555135fb68642d0e2a0f4a37929f07efee9f90ddd9c9a405"
+}
