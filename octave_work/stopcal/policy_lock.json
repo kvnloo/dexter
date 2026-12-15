@@ -1,0 +1,511 @@
+{
+ "cal_eval_in_sample": {
+  "auroc_complete": 0.99375,
+  "auroc_impossible": 1.0,
+  "auroc_stop": 0.966796875,
+  "correct_by_kind": {
+   "complete": {
+    "hysteresis_2step": 7,
+    "raw_tau": 7,
+    "shipped": 0,
+    "temperature": 0
+   },
+   "decoy": {
+    "hysteresis_2step": 8,
+    "raw_tau": 8,
+    "shipped": 8,
+    "temperature": 8
+   },
+   "hover": {
+    "hysteresis_2step": 8,
+    "raw_tau": 8,
+    "shipped": 8,
+    "temperature": 8
+   },
+   "impossible": {
+    "hysteresis_2step": 8,
+    "raw_tau": 8,
+    "shipped": 2,
+    "temperature": 2
+   },
+   "mid": {
+    "hysteresis_2step": 8,
+    "raw_tau": 8,
+    "shipped": 8,
+    "temperature": 8
+   },
+   "start": {
+    "hysteresis_2step": 8,
+    "raw_tau": 8,
+    "shipped": 8,
+    "temperature": 8
+   }
+  },
+  "holm_p": {
+   "hysteresis_2step": 0.000732421875,
+   "raw_tau": 0.000732421875,
+   "temperature": 1.0
+  },
+  "mcnemar_vs_shipped": {
+   "hysteresis_2step": {
+    "candidate_only_correct": 13,
+    "p": 0.000244140625,
+    "shipped_only_correct": 0
+   },
+   "raw_tau": {
+    "candidate_only_correct": 13,
+    "p": 0.000244140625,
+    "shipped_only_correct": 0
+   },
+   "temperature": {
+    "candidate_only_correct": 0,
+    "p": 1.0,
+    "shipped_only_correct": 0
+   }
+  },
+  "n": 48,
+  "per_policy": {
+   "hysteresis_2step": {
+    "accuracy": 0.9791666666666666,
+    "accuracy_wilson95": [
+     0.891,
+     0.9963
+    ],
+    "correct": 47,
+    "decisions": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2
+    ],
+    "false_continue": 1,
+    "false_continue_rate": 0.0625,
+    "false_continue_wilson95": [
+     0.0111,
+     0.2833
+    ],
+    "false_stop": 0,
+    "false_stop_rate": 0.0,
+    "false_stop_wilson95": [
+     0.0,
+     0.1072
+    ],
+    "n": 48,
+    "n_stop_negative": 32,
+    "n_stop_positive": 16,
+    "wrong_stop_type": 0
+   },
+   "raw_tau": {
+    "accuracy": 0.9791666666666666,
+    "accuracy_wilson95": [
+     0.891,
+     0.9963
+    ],
+    "correct": 47,
+    "decisions": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2
+    ],
+    "false_continue": 1,
+    "false_continue_rate": 0.0625,
+    "false_continue_wilson95": [
+     0.0111,
+     0.2833
+    ],
+    "false_stop": 0,
+    "false_stop_rate": 0.0,
+    "false_stop_wilson95": [
+     0.0,
+     0.1072
+    ],
+    "n": 48,
+    "n_stop_negative": 32,
+    "n_stop_positive": 16,
+    "wrong_stop_type": 0
+   },
+   "shipped": {
+    "accuracy": 0.7083333333333334,
+    "accuracy_wilson95": [
+     0.5682,
+     0.8176
+    ],
+    "correct": 34,
+    "decisions": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "false_continue": 14,
+    "false_continue_rate": 0.875,
+    "false_continue_wilson95": [
+     0.6398,
+     0.965
+    ],
+    "false_stop": 0,
+    "false_stop_rate": 0.0,
+    "false_stop_wilson95": [
+     0.0,
+     0.1072
+    ],
+    "n": 48,
+    "n_stop_negative": 32,
+    "n_stop_positive": 16,
+    "wrong_stop_type": 0
+   },
+   "temperature": {
+    "accuracy": 0.7083333333333334,
+    "accuracy_wilson95": [
+     0.5682,
+     0.8176
+    ],
+    "correct": 34,
+    "decisions": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "false_continue": 14,
+    "false_continue_rate": 0.875,
+    "false_continue_wilson95": [
+     0.6398,
+     0.965
+    ],
+    "false_stop": 0,
+    "false_stop_rate": 0.0,
+    "false_stop_wilson95": [
+     0.0,
+     0.1072
+    ],
+    "n": 48,
+    "n_stop_negative": 32,
+    "n_stop_positive": 16,
+    "wrong_stop_type": 0
+   }
+  }
+ },
+ "cal_fit": {
+  "hysteresis_2step": {
+   "cal": {
+    "accuracy": 0.9791666666666666,
+    "accuracy_wilson95": [
+     0.891,
+     0.9963
+    ],
+    "correct": 47,
+    "false_continue": 1,
+    "false_continue_rate": 0.0625,
+    "false_continue_wilson95": [
+     0.0111,
+     0.2833
+    ],
+    "false_stop": 0,
+    "false_stop_rate": 0.0,
+    "false_stop_wilson95": [
+     0.0,
+     0.1072
+    ],
+    "n": 48,
+    "n_stop_negative": 32,
+    "n_stop_positive": 16,
+    "wrong_stop_type": 0
+   },
+   "cal_margin_log": 0.034830954,
+   "kind": "hysteresis_2step",
+   "tau_c": 0.606628,
+   "tau_i": 0.048199
+  },
+  "raw_tau": {
+   "cal": {
+    "accuracy": 0.9791666666666666,
+    "accuracy_wilson95": [
+     0.891,
+     0.9963
+    ],
+    "correct": 47,
+    "false_continue": 1,
+    "false_continue_rate": 0.0625,
+    "false_continue_wilson95": [
+     0.0111,
+     0.2833
+    ],
+    "false_stop": 0,
+    "false_stop_rate": 0.0,
+    "false_stop_wilson95": [
+     0.0,
+     0.1072
+    ],
+    "n": 48,
+    "n_stop_negative": 32,
+    "n_stop_positive": 16,
+    "wrong_stop_type": 0
+   },
+   "cal_margin_log": 0.034830954,
+   "kind": "raw_tau",
+   "tau_c": 0.606628,
+   "tau_i": 0.048199
+  },
+  "shipped": {
+   "cal": {
+    "accuracy": 0.7083333333333334,
+    "accuracy_wilson95": [
+     0.5682,
+     0.8176
+    ],
+    "correct": 34,
+    "false_continue": 14,
+    "false_continue_rate": 0.875,
+    "false_continue_wilson95": [
+     0.6398,
+     0.965
+    ],
+    "false_stop": 0,
+    "false_stop_rate": 0.0,
+    "false_stop_wilson95": [
+     0.0,
+     0.1072
+    ],
+    "n": 48,
+    "n_stop_negative": 32,
+    "n_stop_positive": 16,
+    "wrong_stop_type": 0
+   },
+   "kind": "shipped"
+  },
+  "temperature": {
+   "T": 1.047166755289592,
+   "cal": {
+    "accuracy": 0.7083333333333334,
+    "accuracy_wilson95": [
+     0.5682,
+     0.8176
+    ],
+    "correct": 34,
+    "false_continue": 14,
+    "false_continue_rate": 0.875,
+    "false_continue_wilson95": [
+     0.6398,
+     0.965
+    ],
+    "false_stop": 0,
+    "false_stop_rate": 0.0,
+    "false_stop_wilson95": [
+     0.0,
+     0.1072
+    ],
+    "n": 48,
+    "n_stop_negative": 32,
+    "n_stop_positive": 16,
+    "wrong_stop_type": 0
+   },
+   "cal_nll": 12.26347413902077,
+   "cal_nll_T1": 12.274601600538704,
+   "kind": "temperature"
+  }
+ },
+ "cal_scores_sha256": "28a825b60304b87003b3f0cae12dd9ee69548ce845f88b9693a32a7fcb0c2b88",
+ "policies": {
+  "hysteresis_2step": {
+   "cal_margin_log": 0.034830954,
+   "kind": "hysteresis_2step",
+   "tau_c": 0.606628,
+   "tau_i": 0.048199
+  },
+  "raw_tau": {
+   "cal_margin_log": 0.034830954,
+   "kind": "raw_tau",
+   "tau_c": 0.606628,
+   "tau_i": 0.048199
+  },
+  "shipped": {
+   "kind": "shipped"
+  },
+  "temperature": {
+   "T": 1.047166755289592,
+   "cal_nll": 12.26347413902077,
+   "cal_nll_T1": 12.274601600538704,
+   "kind": "temperature"
+  }
+ },
+ "prereg_sha256": "26bee199ddbe761c4b5d73524ccf69aea10a317a6cb34a2e8c4e7c9a84d2908a",
+ "primary": "raw_tau"
+}
