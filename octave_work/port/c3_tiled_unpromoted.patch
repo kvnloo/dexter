@@ -1,0 +1,220 @@
+diff --git c/server/src/dexter_mlx/config.py w/server/src/dexter_mlx/config.py
+index a19f51c..580d2c7 100644
+--- c/server/src/dexter_mlx/config.py
++++ w/server/src/dexter_mlx/config.py
+@@ -35,53 +35,87 @@ FP32_SUFFIXES = (
+ )
+ 
+ SIMD_WIDTH = 32
+-VALUE_ROWS_PER_GROUP = 4
++VALUE_ROWS_PER_GROUP = 32
++STEPS_PER_TILE = 16
+ L2_EPS = 1e-6
+ SOURCE = """
+-    auto n = thread_position_in_grid.z;
++    auto n = threadgroup_position_in_grid.z;
+     auto b_idx = n / Hv;
+     auto hv_idx = n % Hv;
+     auto hk_idx = hv_idx / (Hv / Hk);
+     auto lane = thread_position_in_threadgroup.x;
++    auto row = thread_position_in_threadgroup.y;
+     auto dv_idx = thread_position_in_grid.y;
++    uint flat = row * 32 + lane;
++    constexpr uint NTHREADS = 32 * R;
+ 
+     auto q_ = q + (b_idx * T * Hk + hk_idx) * Dk;
+     auto k_ = k + (b_idx * T * Hk + hk_idx) * Dk;
+-    auto v_ = v + (b_idx * T * Hv + hv_idx) * Dv + dv_idx;
++    auto vbase = v + (b_idx * T * Hv + hv_idx) * Dv + (dv_idx - row);
+     auto decay_ = decay + b_idx * T * Hv + hv_idx;
+     auto beta_ = beta + b_idx * T * Hv + hv_idx;
+-    auto y_ = y + (b_idx * T * Hv + hv_idx) * Dv + dv_idx;
++    auto ybase = y + (b_idx * T * Hv + hv_idx) * Dv + (dv_idx - row);
+     auto row_in = state_in + (n * Dv + dv_idx) * Dk;
+     auto row_out = state_out + (n * Dv + dv_idx) * Dk;
+ 
++    threadgroup float ks[TT * Dk];
++    threadgroup float qs[TT * Dk];
++    threadgroup float vs[TT * R];
++    threadgroup float ys[TT * R];
++    threadgroup float gs[TT];
++    threadgroup float bs[TT];
++
+     float state[PER_LANE];
+     for (int i = 0; i < PER_LANE; ++i) {
+         int d = PER_LANE * lane + i;
+         state[i] = (FILLS_LANES || d < Dk) ? static_cast<float>(row_in[d]) : 0.0f;
+     }
+-    for (int t = 0; t < T; ++t) {
+-        float gate = static_cast<float>(decay_[t * Hv]);
+-        float memory = 0.0f;
+-        for (int i = 0; i < PER_LANE; ++i) {
+-            int d = PER_LANE * lane + i;
+-            state[i] *= gate;
+-            if (FILLS_LANES || d < Dk) {
+-                memory += state[i] * static_cast<float>(k_[t * Hk * Dk + d]);
++    for (int t0 = 0; t0 < T; t0 += TT) {
++        int steps = min((int)TT, (int)T - t0);
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++        for (uint j = flat; j < (uint)(steps * Dk); j += NTHREADS) {
++            uint s = j / Dk, d = j % Dk;
++            ks[j] = static_cast<float>(k_[(t0 + s) * Hk * Dk + d]);
++            qs[j] = static_cast<float>(q_[(t0 + s) * Hk * Dk + d]);
++        }
++        for (uint j = flat; j < (uint)(steps * R); j += NTHREADS) {
++            uint s = j / R, r = j % R;
++            vs[j] = static_cast<float>(vbase[(t0 + s) * Hv * Dv + r]);
++        }
++        for (uint j = flat; j < (uint)steps; j += NTHREADS) {
++            gs[j] = static_cast<float>(decay_[(t0 + j) * Hv]);
++            bs[j] = static_cast<float>(beta_[(t0 + j) * Hv]);
++        }
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++        for (int s = 0; s < steps; ++s) {
++            float gate = gs[s];
++            float memory = 0.0f;
++            for (int i = 0; i < PER_LANE; ++i) {
++                int d = PER_LANE * lane + i;
++                state[i] *= gate;
++                if (FILLS_LANES || d < Dk) {
++                    memory += state[i] * ks[s * Dk + d];
++                }
++            }
++            memory = simd_sum(memory);
++            float delta = (vs[s * R + row] - memory) * bs[s];
++            float out = 0.0f;
++            for (int i = 0; i < PER_LANE; ++i) {
++                int d = PER_LANE * lane + i;
++                if (FILLS_LANES || d < Dk) {
++                    state[i] += ks[s * Dk + d] * delta;
++                    out += state[i] * qs[s * Dk + d];
++                }
++            }
++            out = simd_sum(out);
++            if (lane == 0) {
++                ys[s * R + row] = out;
+             }
+         }
+-        memory = simd_sum(memory);
+-        float delta = (static_cast<float>(v_[t * Hv * Dv]) - memory) * static_cast<float>(beta_[t * Hv]);
+-        float out = 0.0f;
+-        for (int i = 0; i < PER_LANE; ++i) {
+-            int d = PER_LANE * lane + i;
+-            if (FILLS_LANES || d < Dk) {
+-                state[i] += static_cast<float>(k_[t * Hk * Dk + d]) * delta;
+-                out += state[i] * static_cast<float>(q_[t * Hk * Dk + d]);
+-            }
+-        }
+-        out = simd_sum(out);
+-        if (lane == 0) {
+-            y_[t * Hv * Dv] = out;
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++        for (uint j = flat; j < (uint)(steps * R); j += NTHREADS) {
++            uint s = j / R, r = j % R;
++            ybase[(t0 + s) * Hv * Dv + r] = ys[j];
+         }
+     }
+     for (int i = 0; i < PER_LANE; ++i) {
+diff --git c/server/src/dexter_mlx/gated_delta.py w/server/src/dexter_mlx/gated_delta.py
+index e87af78..5d476d7 100644
+--- c/server/src/dexter_mlx/gated_delta.py
++++ w/server/src/dexter_mlx/gated_delta.py
+@@ -3,7 +3,7 @@ import math
+ 
+ import mlx.core as mx
+ 
+-from dexter_mlx.config import L2_EPS, SIMD_WIDTH, SOURCE, VALUE_ROWS_PER_GROUP
++from dexter_mlx.config import L2_EPS, SIMD_WIDTH, SOURCE, STEPS_PER_TILE, VALUE_ROWS_PER_GROUP
+ 
+ 
+ @functools.cache
+@@ -35,6 +35,7 @@ def gated_delta_rule(
+         raise ValueError(f"{value_heads} value heads do not group over {key_heads} key heads")
+     query = l2_normalize(query) * (1.0 / math.sqrt(key_dim))
+     key = l2_normalize(key)
++    rows = math.gcd(value_dim, VALUE_ROWS_PER_GROUP)
+     return build_kernel()(
+         inputs=[
+             query,
+@@ -52,9 +53,11 @@ def gated_delta_rule(
+             ("Dv", value_dim),
+             ("PER_LANE", -(-key_dim // SIMD_WIDTH)),
+             ("FILLS_LANES", key_dim % SIMD_WIDTH == 0),
++            ("R", rows),
++            ("TT", STEPS_PER_TILE),
+         ],
+         grid=(SIMD_WIDTH, value_dim, batch * value_heads),
+-        threadgroup=(SIMD_WIDTH, math.gcd(value_dim, VALUE_ROWS_PER_GROUP), 1),
++        threadgroup=(SIMD_WIDTH, rows, 1),
+         output_shapes=[(batch, length, value_heads, value_dim), state.shape],
+         output_dtypes=[mx.float32, mx.float32],
+     )
+diff --git c/server/tests/test_gated_delta.py w/server/tests/test_gated_delta.py
+new file mode 100644
+index 0000000..5028a80
+--- /dev/null
++++ w/server/tests/test_gated_delta.py
+@@ -0,0 +1,63 @@
++import math
++import sys
++
++import numpy as np
++import pytest
++
++pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="the gated delta kernel is Metal")
++
++mx = pytest.importorskip("mlx.core")
++gated_delta = pytest.importorskip("dexter_mlx.gated_delta")
++
++# (batch, length, key heads, value heads, key dim, value dim). Lengths straddle the kernel's step tile, a key
++# dim below a full SIMD width leaves lanes idle, and the last row is the published model's language shape.
++SHAPES = [
++    (1, 1, 2, 2, 32, 8),
++    (1, 7, 2, 4, 48, 12),
++    (2, 37, 2, 4, 64, 32),
++    (1, 1114, 16, 16, 128, 128),
++]
++
++
++def reference(query, key, value, log_decay, beta, state):
++    """The gated delta rule one step at a time in float64: decay the state, write the beta-gated error, read."""
++    batch, length, key_heads, key_dim = query.shape
++    value_heads = value.shape[2]
++    query = query / np.sqrt((query * query).sum(-1, keepdims=True) + 1e-6) / math.sqrt(key_dim)
++    key = key / np.sqrt((key * key).sum(-1, keepdims=True) + 1e-6)
++    state = state.astype(np.float64).copy()
++    out = np.zeros(value.shape)
++    group = value_heads // key_heads
++    for b in range(batch):
++        for h in range(value_heads):
++            s = state[b, h]
++            for t in range(length):
++                q, k = query[b, t, h // group], key[b, t, h // group]
++                s *= np.exp(log_decay[b, t, h])
++                s += np.outer((value[b, t, h] - s @ k) * beta[b, t, h], k)
++                out[b, t, h] = s @ q
++    return out, state
++
++
++def inputs(shape, seed):
++    batch, length, key_heads, value_heads, key_dim, value_dim = shape
++    rng = np.random.default_rng(seed)
++    return (
++        rng.standard_normal((batch, length, key_heads, key_dim)).astype(np.float32),
++        rng.standard_normal((batch, length, key_heads, key_dim)).astype(np.float32),
++        rng.standard_normal((batch, length, value_heads, value_dim)).astype(np.float32),
++        -rng.uniform(0.0, 0.5, (batch, length, value_heads)).astype(np.float32),
++        rng.uniform(0.0, 1.0, (batch, length, value_heads)).astype(np.float32),
++        (0.1 * rng.standard_normal((batch, value_heads, value_dim, key_dim))).astype(np.float32),
++    )
++
++
++@pytest.mark.parametrize("shape", SHAPES, ids=lambda s: "x".join(map(str, s)))
++def test_kernel_computes_the_gated_delta_rule(shape):
++    arrays = inputs(shape, seed=sum(shape))
++    want_out, want_state = reference(*(a.astype(np.float64) for a in arrays))
++    assert np.isfinite(want_out).all()
++    assert np.isfinite(want_state).all()
++    got_out, got_state = gated_delta.gated_delta_rule(*(mx.array(a) for a in arrays))
++    np.testing.assert_allclose(np.asarray(got_out), want_out, atol=1e-4, rtol=0, equal_nan=False)
++    np.testing.assert_allclose(np.asarray(got_state), want_state, atol=1e-4, rtol=0, equal_nan=False)

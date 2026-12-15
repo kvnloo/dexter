@@ -1,0 +1,11 @@
+{
+  "artifacts": {
+    "2802d7cae3b43a43d6575fe1e48699e26cecafd209cd34967187f7116444cc90": {
+      "admitted_at": 1797313229.253067,
+      "baseline_sha256": "2802d7cae3b43a43d6575fe1e48699e26cecafd209cd34967187f7116444cc90",
+      "evidence_ref": "genesis",
+      "name": "artifact-2802d7cae3b4"
+    }
+  },
+  "schema": 1
+}

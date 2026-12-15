@@ -18,6 +18,8 @@ import argparse
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -286,13 +288,99 @@ def cmd_diag() -> None:
             log({**res, "champion": base, "admitted": False})
 
 
+SAFE_FREE_PCT, SAFE_SWAP_MB, MIN_DISK_GIB, MAX_WIRED_MB, FLAT_SWAP_MB = 45, 11264, 15, 8192, 256  # memguard kill relief: swap > 12288 MB and free < 35%
+MEMGUARD = Path.home() / "workspace" / "repos" / "home" / "disk" / "studio" / "studio_memguard.py"
+
+
+def memguard_tier() -> str:
+    try:
+        return json.loads(MEMGUARD_HEALTH.read_text()).get("pressure_tier", "unknown")
+    except (OSError, ValueError):
+        return "unknown"
+
+
+def host_margin() -> dict:
+    """Read-only memguard status: free % and swap MB (kill relief needs swap > 12288 MB AND free < 35%)."""
+    out = subprocess.run([sys.executable, str(MEMGUARD), "status"], capture_output=True, text=True,
+                         timeout=60).stdout
+    free = re.search(r"memory_free:\s+(\d+)%", out)
+    swap = re.search(r"swap_used:\s+([\d.]+) MB", out)
+    return {"free_pct": int(free.group(1)) if free else None, "swap_mb": float(swap.group(1)) if swap else None,
+            "disk_free_gib": round(shutil.disk_usage("/").free / 2**30, 1), "tier": memguard_tier()}
+
+
+def wait_margin(max_wait_s: float = 3600.0) -> dict:
+    """Block until a ~3 GiB bench cannot tip the host into kill relief: free >= 45% (or swap < 11 GiB), disk >= 15 GiB."""
+    deadline = time.monotonic() + max_wait_s
+    while True:
+        m = host_margin()
+        mem_ok = (m["free_pct"] >= SAFE_FREE_PCT or (m["swap_mb"] or 0) < SAFE_SWAP_MB) if m["free_pct"] is not None \
+            else m["tier"] != "EMERGENCY"
+        ok = mem_ok and m["disk_free_gib"] >= MIN_DISK_GIB
+        if ok or time.monotonic() > deadline:
+            return {**m, "margin_ok": ok}
+        time.sleep(30)
+
+
+def quiet_window(samples: int = 8, every_s: float = 15.0, max_wait_s: float = 2700.0) -> dict:
+    """Stricter than wait_margin: `samples` consecutive readings with free >= 45%, wired Metal < 8 GiB, disk >= 15 GiB
+    and swap moving < 256 MB across the window (memguard also kills on active swap growth, whatever free % is)."""
+    deadline, window = time.monotonic() + max_wait_s, []
+    while True:
+        m = host_margin()
+        try:
+            m["wired_mb"] = json.loads(MEMGUARD_HEALTH.read_text()).get("wired_mb")
+        except (OSError, ValueError):
+            m["wired_mb"] = None
+        good = ((m["free_pct"] or 0) >= SAFE_FREE_PCT and (m["wired_mb"] or 0) < MAX_WIRED_MB
+                and m["disk_free_gib"] >= MIN_DISK_GIB)
+        window = [*window, m][-samples:] if good else []
+        swaps = [w["swap_mb"] or 0 for w in window]
+        if len(window) == samples and max(swaps) - min(swaps) < FLAT_SWAP_MB:
+            return {**m, "margin_ok": True, "window_s": samples * every_s}
+        if time.monotonic() > deadline:
+            return {**m, "margin_ok": False}
+        time.sleep(every_s)
+
+
+C3_CHAMPION = {"compile": True, "dtype": "fp16"}  # = port commit 0b5176e, bundle 2802d7ca...
+C3_CANDIDATE = {**C3_CHAMPION, "gdn_kernel": "tiled"}
+
+
+def cmd_c3clean(ledger: str = "ledger_c3_clean", *, strict: bool = False) -> None:
+    """CF-01: fresh ledger, genesis = fp16+compile champion, Candidate 1 = C3 tiled GDN, same cut-list and guards."""
+    gate = quiet_window if strict else wait_margin
+    cmd_selftest()
+    with engine(HERE / ledger) as eng:
+        if not eng.started:
+            m = gate()
+            log({"phase": "c3clean-host", "step": "genesis", **m})
+            if not m["margin_ok"]:
+                raise SystemExit("host never reached a safe margin; not starting")
+            sha = eng.start(make(C3_CHAMPION))
+            log({"phase": "c3clean-genesis", "sha": sha, "config": C3_CHAMPION, "tier_s_p50": eng._champ_s})
+        m = gate()
+        log({"phase": "c3clean-host", "step": "candidate", "ledger": ledger, **m})
+        if not m["margin_ok"]:
+            raise SystemExit("host never reached a safe margin; candidate not stepped")
+        t0 = time.monotonic()
+        eng._refresh_champion()
+        res = eng.step(make(C3_CANDIDATE))
+        log({"phase": "c3clean", "ledger": ledger, "name": "C3-tiled-gdn", "config": C3_CANDIDATE, "base": C3_CHAMPION,
+             "stage": res.stage, "verdict": res.verdict, "promoted": res.promoted, "sha": res.candidate_sha256,
+             "reason": res.reason, "decision": res.decision, "champion_tier_s": eng._champ_s,
+             "host_after": host_margin(), "minutes": (time.monotonic() - t0) / 60})
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("phase", choices=("selftest", "stock", "genesis", "aa", "ladder", "compare", "diag"))
+    p.add_argument("phase", choices=("selftest", "stock", "genesis", "aa", "ladder", "compare", "diag", "c3clean"))
     p.add_argument("--only", nargs="*", default=[])
+    p.add_argument("--ledger", default="ledger_c3_clean")
+    p.add_argument("--strict", action="store_true")
     args = p.parse_args()
     {"selftest": cmd_selftest, "stock": cmd_stock, "genesis": cmd_genesis, "aa": cmd_aa,
-     "ladder": lambda: cmd_ladder(args.only), "compare": cmd_compare, "diag": cmd_diag}[args.phase]()
+     "ladder": lambda: cmd_ladder(args.only), "compare": cmd_compare, "diag": cmd_diag, "c3clean": lambda: cmd_c3clean(args.ledger, strict=args.strict)}[args.phase]()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,2 @@
+ts	candidate_sha256	baseline_sha256	octave	split	seed	metric	n	mean	ci_low	ci_high	p_value	verdict	reason
+1797313423.483	0a6f62063a5798882fa5b6850930d12728fff3b6255ea7c4b331e2f440d7d635	2802d7cae3b43a43d6575fe1e48699e26cecafd209cd34967187f7116444cc90	O1_MICRO	tier_s	0	p50_ms	0					REJECT	exit -15

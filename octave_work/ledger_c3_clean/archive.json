@@ -1,0 +1,16 @@
+{
+  "cells": {
+    "target=dtype=fp16|q0g64|serial": {
+      "elite": {
+        "fitness": -121.59045800217427,
+        "meta": {
+          "genesis": true
+        },
+        "parent_sha256": null,
+        "sha256": "2802d7cae3b43a43d6575fe1e48699e26cecafd209cd34967187f7116444cc90"
+      },
+      "rivals": []
+    }
+  },
+  "schema": 1
+}
