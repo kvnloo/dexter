@@ -1,0 +1,36 @@
+{
+  "cells": {
+    "target=dtype=fp16|q0g64|serial": {
+      "elite": {
+        "fitness": -113.59067599769332,
+        "meta": {
+          "tier_s": 106.2364579847781
+        },
+        "parent_sha256": "266e196a1c09446b38a5605b6761c1c0a15678ddecab23ff734c9782041714b7",
+        "sha256": "2802d7cae3b43a43d6575fe1e48699e26cecafd209cd34967187f7116444cc90"
+      },
+      "rivals": []
+    },
+    "target=dtype=fp32|q0g64|serial": {
+      "elite": {
+        "fitness": -122.47124282366713,
+        "meta": {
+          "tier_s": 122.25245848821942
+        },
+        "parent_sha256": "7102d2d28e39754f04fd87ac245e01b8788a08f30154eee9a02e2fc816cfc71e",
+        "sha256": "266e196a1c09446b38a5605b6761c1c0a15678ddecab23ff734c9782041714b7"
+      },
+      "rivals": [
+        {
+          "fitness": -133.0959995102603,
+          "meta": {
+            "genesis": true
+          },
+          "parent_sha256": null,
+          "sha256": "7102d2d28e39754f04fd87ac245e01b8788a08f30154eee9a02e2fc816cfc71e"
+        }
+      ]
+    }
+  },
+  "schema": 1
+}

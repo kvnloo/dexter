@@ -1,0 +1,112 @@
+[
+ {
+  "name": "fixture_px_tier_s",
+  "metric": "fixture_max_px",
+  "op": "<=",
+  "bound": 2.0,
+  "split": "tier_s",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "fixture_status_tier_s",
+  "metric": "fixture_status_ok",
+  "op": ">=",
+  "bound": 3,
+  "split": "tier_s",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "fixture_gesture_tier_s",
+  "metric": "fixture_gesture_ok",
+  "op": ">=",
+  "bound": 3,
+  "split": "tier_s",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "fixture_px_tier_b",
+  "metric": "fixture_max_px",
+  "op": "<=",
+  "bound": 2.0,
+  "split": "tier_b",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "fixture_status_tier_b",
+  "metric": "fixture_status_ok",
+  "op": ">=",
+  "bound": 3,
+  "split": "tier_b",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "fixture_gesture_tier_b",
+  "metric": "fixture_gesture_ok",
+  "op": ">=",
+  "bound": 3,
+  "split": "tier_b",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "p2_ground_hits_floor",
+  "metric": "p2_ground_hits",
+  "op": ">=",
+  "bound": 10,
+  "split": "tier_s",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "p2_closed_loop_success_floor",
+  "metric": "p2_closed_loop_success",
+  "op": ">=",
+  "bound": 12,
+  "split": "tier_s",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "p2_stop_correct_floor",
+  "metric": "p2_stop_correct",
+  "op": ">=",
+  "bound": 7,
+  "split": "tier_s",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "p2_prompt_hits_floor",
+  "metric": "p2_prompt_hits",
+  "op": ">=",
+  "bound": 7,
+  "split": "tier_s",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ },
+ {
+  "name": "p2_total_floor",
+  "metric": "p2_total_correct",
+  "op": ">=",
+  "bound": 39,
+  "split": "tier_s",
+  "agg": "worst",
+  "tolerance": 0.0,
+  "hard": true
+ }
+]

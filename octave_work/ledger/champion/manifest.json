@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "266e196a1c09446b38a5605b6761c1c0a15678ddecab23ff734c9782041714b7": {
+      "admitted_at": 1797299922.426052,
+      "baseline_sha256": "7102d2d28e39754f04fd87ac245e01b8788a08f30154eee9a02e2fc816cfc71e",
+      "evidence_ref": "tier_b:20261214",
+      "name": "artifact-266e196a1c09"
+    },
+    "2802d7cae3b43a43d6575fe1e48699e26cecafd209cd34967187f7116444cc90": {
+      "admitted_at": 1797301858.106282,
+      "baseline_sha256": "266e196a1c09446b38a5605b6761c1c0a15678ddecab23ff734c9782041714b7",
+      "evidence_ref": "tier_b:20261214",
+      "name": "artifact-2802d7cae3b4"
+    },
+    "7102d2d28e39754f04fd87ac245e01b8788a08f30154eee9a02e2fc816cfc71e": {
+      "admitted_at": 1797298549.578996,
+      "baseline_sha256": "7102d2d28e39754f04fd87ac245e01b8788a08f30154eee9a02e2fc816cfc71e",
+      "evidence_ref": "genesis",
+      "name": "artifact-7102d2d28e39"
+    }
+  },
+  "schema": 1
+}

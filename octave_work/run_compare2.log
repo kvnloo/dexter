@@ -1,0 +1,2 @@
+{"phase": "compare-vs-stock-bf16", "name": "compare-vs-stock-bf16", "attempt": 1, "error": "FileNotFoundError", "memguard_tier": "SHED", "at": "2026-12-14T21:46:36"}
+{"phase": "compare-vs-stock-bf16", "name": "compare-vs-stock-bf16", "attempt": 2, "error": "FileNotFoundError", "memguard_tier": "SHED", "at": "2026-12-14T22:06:36"}

@@ -1,0 +1,1172 @@
+#%octave-bundle v1
+#%config {"compile": true, "dtype": "fp32"}
+#%file dexter_mlx/__init__.py
+
+#%file dexter_mlx/backbone.py
+from dataclasses import dataclass
+from pathlib import Path
+
+import mlx.core as mx
+import mlx.nn as nn
+import numpy as np
+from mlx.utils import tree_flatten, tree_unflatten
+
+from dexter_mlx import tuning
+from dexter_mlx.config import FP32_SUFFIXES, RENAMED, TORCH_HEAD_PREFIXES, VLM_PREFIX
+from dexter_mlx.decoder import TextDecoder, TextShape
+from dexter_mlx.vision import VisionShape, VisionTower
+
+
+@dataclass(frozen=True)
+class Image:
+    patches: np.ndarray
+    height: int
+    width: int
+
+
+@dataclass(frozen=True)
+class PrefixInputs:
+    token_ids: np.ndarray
+    projection_state: np.ndarray
+    frame: Image
+    fovea: Image | None
+    segment: np.ndarray
+    index: np.ndarray
+    pad_masks: np.ndarray
+    positions: np.ndarray
+    segments: dict[str, int]
+
+
+@dataclass(frozen=True)
+class PrefixOutputs:
+    embeds: np.ndarray
+    hidden: np.ndarray
+
+
+class MlxBackbone(nn.Module):
+    def __init__(self, text: TextShape, vision: VisionShape, state_dim: int, head_tokens: int):
+        super().__init__()
+        self.embed_tokens = nn.Embedding(1, text.hidden)
+        self.state_proj = nn.Linear(state_dim, text.hidden)
+        self.head_tokens = nn.Embedding(head_tokens, text.hidden)
+        self.visual = VisionTower(vision)
+        self.language = TextDecoder(text)
+
+    def encode_prefix(self, inputs: PrefixInputs) -> PrefixOutputs:
+        dtype = self.embed_tokens.weight.dtype
+        sources = {
+            inputs.segments["TEXT"]: self.embed_tokens(mx.array(inputs.token_ids)),
+            inputs.segments["STATE"]: self.state_proj(mx.array(inputs.projection_state).astype(dtype)),
+        }
+        if inputs.fovea is not None:
+            sources[inputs.segments["FOVEA"]] = self.encode_image(inputs.fovea)[None]
+        sources[inputs.segments["HEAD"]] = self.head_tokens.weight[None]
+        sources[inputs.segments["FRAME"]] = self.encode_image(inputs.frame)[None]
+        embeds = gather_slots(inputs, sources)
+        hidden = self.language(embeds, inputs.positions)
+        mx.eval(embeds, hidden)
+        return PrefixOutputs(embeds=np.asarray(embeds.astype(mx.float32)), hidden=np.asarray(hidden.astype(mx.float32)))
+
+    def encode_image(self, image: Image) -> mx.array:
+        dtype = self.embed_tokens.weight.dtype
+        return self.visual(mx.array(image.patches).astype(dtype), image.height, image.width)
+
+
+def gather_slots(inputs: PrefixInputs, sources: dict[int, mx.array]) -> mx.array:
+    starts = np.zeros(max(sources) + 1, dtype=np.int64)
+    total = 0
+    for segment, source in sources.items():
+        starts[segment] = total
+        total += source.shape[1]
+    dtype = sources[inputs.segments["TEXT"]].dtype
+    bank = mx.concatenate([source.astype(dtype) for source in sources.values()], axis=1)
+    slots = mx.array(starts[inputs.segment] + inputs.index)
+    gathered = mx.take_along_axis(bank, slots[..., None], axis=1)
+    return mx.where(mx.array(inputs.pad_masks)[..., None], gathered, mx.zeros_like(gathered))
+
+
+def map_checkpoint_key(key: str) -> str | None:
+    if key.startswith(TORCH_HEAD_PREFIXES):
+        return None
+    if key in RENAMED:
+        return RENAMED[key]
+    if key.startswith(VLM_PREFIX + "language_model."):
+        name = "language." + key.removeprefix(VLM_PREFIX + "language_model.")
+        return name.replace("linear_attn.conv1d.weight", "linear_attn.conv_weight")
+    if key.startswith(VLM_PREFIX + "visual."):
+        return "visual." + key.removeprefix(VLM_PREFIX + "visual.")
+    raise ValueError(f"checkpoint tensor {key} has no place in the MLX backbone")
+
+
+def convert_tensor(name: str, value: mx.array, dtype: mx.Dtype) -> mx.array:
+    if name == "visual.patch_embed.weight":
+        value = value.reshape(value.shape[0], -1)
+    if name.endswith("linear_attn.conv_weight"):
+        value = value.transpose(0, 2, 1)
+    return value.astype(mx.float32 if name.endswith(FP32_SUFFIXES) else dtype)
+
+
+def load_backbone_weights(model: MlxBackbone, weights_file: Path, dtype: mx.Dtype) -> None:
+    loaded = {}
+    for key, value in mx.load(str(weights_file)).items():
+        name = map_checkpoint_key(key)
+        if name is not None:
+            loaded[name] = convert_tensor(name, value, dtype)
+    expected = {name: value.shape for name, value in tree_flatten(model.parameters())}
+    expected["embed_tokens.weight"] = loaded["embed_tokens.weight"].shape
+    missing, unknown = expected.keys() - loaded.keys(), loaded.keys() - expected.keys()
+    if missing or unknown:
+        raise ValueError(f"MLX backbone weights: missing {sorted(missing)}, unknown {sorted(unknown)}")
+    wrong = {
+        name: (loaded[name].shape, shape) for name, shape in expected.items() if loaded[name].shape != tuple(shape)
+    }
+    if wrong:
+        raise ValueError(f"MLX backbone weights of the wrong shape, loaded vs expected: {wrong}")
+    model.update(tree_unflatten(list(loaded.items())))
+    mx.eval(model.parameters())
+
+
+def finalize_backbone(model: MlxBackbone, settings: tuning.Tuning) -> None:
+    """Apply the post-load rewrites one candidate asks for: fused projections, then quantization."""
+    if settings.fused_proj:
+        for layer in model.language.layers:
+            layer.fuse()
+    if settings.quant_bits:
+        nn.quantize(
+            model,
+            group_size=settings.quant_group,
+            bits=settings.quant_bits,
+            class_predicate=lambda path, module: quantizable(path, module, settings.quant_group),
+        )
+    mx.eval(model.parameters())
+
+
+def quantizable(path: str, module: nn.Module, group: int) -> bool:
+    """Quantize the transformer Linears; the raw-pixel patch embed and the state projection stay full width."""
+    return (isinstance(module, nn.Linear) and path not in KEEP_FULL_WIDTH
+            and module.weight.shape[-1] % group == 0)
+
+
+KEEP_FULL_WIDTH = ("state_proj", "visual.patch_embed")
+#%file dexter_mlx/config.py
+ROTARY_THETA = 10000.0
+LAYER_NORM_EPS = 1e-6
+
+FULL_ATTENTION = "full_attention"
+LINEAR_ATTENTION = "linear_attention"
+MROPE_ROWS = 3
+POSITION_AXES = 3
+DEFAULT_MROPE_SECTION = (11, 11, 10)
+MROPE_OFFSETS = (1, 2)
+
+VLM_PREFIX = "model.vlm_with_expert.vlm.model."
+TORCH_HEAD_PREFIXES = (
+    "model.pointer_head.",
+    "model.task_status_head.",
+    "model.step_expert.",
+    "model.vlm_with_expert.vlm.lm_head.",
+)
+RENAMED = {
+    "model.state_proj.weight": "state_proj.weight",
+    "model.state_proj.bias": "state_proj.bias",
+    "model.head_tokens.weight": "head_tokens.weight",
+    VLM_PREFIX + "language_model.embed_tokens.weight": "embed_tokens.weight",
+    VLM_PREFIX + "visual.patch_embed.proj.weight": "visual.patch_embed.weight",
+    VLM_PREFIX + "visual.patch_embed.proj.bias": "visual.patch_embed.bias",
+}
+FP32_SUFFIXES = (
+    "A_log",
+    "dt_bias",
+    "layernorm.weight",
+    "q_norm.weight",
+    "k_norm.weight",
+    "language.norm.weight",
+    "linear_attn.norm.weight",
+    "linear_attn.conv_weight",
+)
+
+SIMD_WIDTH = 32
+VALUE_ROWS_PER_GROUP = 4
+L2_EPS = 1e-6
+SOURCE = """
+    auto n = thread_position_in_grid.z;
+    auto b_idx = n / Hv;
+    auto hv_idx = n % Hv;
+    auto hk_idx = hv_idx / (Hv / Hk);
+    auto lane = thread_position_in_threadgroup.x;
+    auto dv_idx = thread_position_in_grid.y;
+
+    auto q_ = q + (b_idx * T * Hk + hk_idx) * Dk;
+    auto k_ = k + (b_idx * T * Hk + hk_idx) * Dk;
+    auto v_ = v + (b_idx * T * Hv + hv_idx) * Dv + dv_idx;
+    auto decay_ = decay + b_idx * T * Hv + hv_idx;
+    auto beta_ = beta + b_idx * T * Hv + hv_idx;
+    auto y_ = y + (b_idx * T * Hv + hv_idx) * Dv + dv_idx;
+    auto row_in = state_in + (n * Dv + dv_idx) * Dk;
+    auto row_out = state_out + (n * Dv + dv_idx) * Dk;
+
+    float state[PER_LANE];
+    for (int i = 0; i < PER_LANE; ++i) {
+        int d = PER_LANE * lane + i;
+        state[i] = (FILLS_LANES || d < Dk) ? static_cast<float>(row_in[d]) : 0.0f;
+    }
+    for (int t = 0; t < T; ++t) {
+        float gate = static_cast<float>(decay_[t * Hv]);
+        float memory = 0.0f;
+        for (int i = 0; i < PER_LANE; ++i) {
+            int d = PER_LANE * lane + i;
+            state[i] *= gate;
+            if (FILLS_LANES || d < Dk) {
+                memory += state[i] * static_cast<float>(k_[t * Hk * Dk + d]);
+            }
+        }
+        memory = simd_sum(memory);
+        float delta = (static_cast<float>(v_[t * Hv * Dv]) - memory) * static_cast<float>(beta_[t * Hv]);
+        float out = 0.0f;
+        for (int i = 0; i < PER_LANE; ++i) {
+            int d = PER_LANE * lane + i;
+            if (FILLS_LANES || d < Dk) {
+                state[i] += static_cast<float>(k_[t * Hk * Dk + d]) * delta;
+                out += state[i] * static_cast<float>(q_[t * Hk * Dk + d]);
+            }
+        }
+        out = simd_sum(out);
+        if (lane == 0) {
+            y_[t * Hv * Dv] = out;
+        }
+    }
+    for (int i = 0; i < PER_LANE; ++i) {
+        int d = PER_LANE * lane + i;
+        if (FILLS_LANES || d < Dk) {
+            row_out[d] = state[i];
+        }
+    }
+"""
+
+TILED_ROWS = 32
+TILED_STEPS = 16
+TILED_SOURCE = """
+    auto n = threadgroup_position_in_grid.z;
+    auto b_idx = n / Hv;
+    auto hv_idx = n % Hv;
+    auto hk_idx = hv_idx / (Hv / Hk);
+    auto lane = thread_position_in_threadgroup.x;
+    auto row = thread_position_in_threadgroup.y;
+    auto dv_idx = thread_position_in_grid.y;
+    uint flat = row * 32 + lane;
+    constexpr uint NTHREADS = 32 * R;
+
+    auto q_ = q + (b_idx * T * Hk + hk_idx) * Dk;
+    auto k_ = k + (b_idx * T * Hk + hk_idx) * Dk;
+    auto vbase = v + (b_idx * T * Hv + hv_idx) * Dv + (dv_idx - row);
+    auto decay_ = decay + b_idx * T * Hv + hv_idx;
+    auto beta_ = beta + b_idx * T * Hv + hv_idx;
+    auto ybase = y + (b_idx * T * Hv + hv_idx) * Dv + (dv_idx - row);
+    auto row_in = state_in + (n * Dv + dv_idx) * Dk;
+    auto row_out = state_out + (n * Dv + dv_idx) * Dk;
+
+    threadgroup float ks[TT * Dk];
+    threadgroup float qs[TT * Dk];
+    threadgroup float vs[TT * R];
+    threadgroup float ys[TT * R];
+    threadgroup float gs[TT];
+    threadgroup float bs[TT];
+
+    float state[PER_LANE];
+    for (int i = 0; i < PER_LANE; ++i) {
+        int d = PER_LANE * lane + i;
+        state[i] = (FILLS_LANES || d < Dk) ? static_cast<float>(row_in[d]) : 0.0f;
+    }
+    for (int t0 = 0; t0 < T; t0 += TT) {
+        int steps = min((int)TT, (int)T - t0);
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+        for (uint j = flat; j < (uint)(steps * Dk); j += NTHREADS) {
+            uint s = j / Dk, d = j % Dk;
+            ks[j] = static_cast<float>(k_[(t0 + s) * Hk * Dk + d]);
+            qs[j] = static_cast<float>(q_[(t0 + s) * Hk * Dk + d]);
+        }
+        for (uint j = flat; j < (uint)(steps * R); j += NTHREADS) {
+            uint s = j / R, r = j % R;
+            vs[j] = static_cast<float>(vbase[(t0 + s) * Hv * Dv + r]);
+        }
+        for (uint j = flat; j < (uint)steps; j += NTHREADS) {
+            gs[j] = static_cast<float>(decay_[(t0 + j) * Hv]);
+            bs[j] = static_cast<float>(beta_[(t0 + j) * Hv]);
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+        for (int s = 0; s < steps; ++s) {
+            float gate = gs[s];
+            float memory = 0.0f;
+            for (int i = 0; i < PER_LANE; ++i) {
+                int d = PER_LANE * lane + i;
+                state[i] *= gate;
+                if (FILLS_LANES || d < Dk) {
+                    memory += state[i] * ks[s * Dk + d];
+                }
+            }
+            memory = simd_sum(memory);
+            float delta = (vs[s * R + row] - memory) * bs[s];
+            float out = 0.0f;
+            for (int i = 0; i < PER_LANE; ++i) {
+                int d = PER_LANE * lane + i;
+                if (FILLS_LANES || d < Dk) {
+                    state[i] += ks[s * Dk + d] * delta;
+                    out += state[i] * qs[s * Dk + d];
+                }
+            }
+            out = simd_sum(out);
+            if (lane == 0) {
+                ys[s * R + row] = out;
+            }
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+        for (uint j = flat; j < (uint)(steps * R); j += NTHREADS) {
+            uint s = j / R, r = j % R;
+            ybase[(t0 + s) * Hv * Dv + r] = ys[j];
+        }
+    }
+    for (int i = 0; i < PER_LANE; ++i) {
+        int d = PER_LANE * lane + i;
+        if (FILLS_LANES || d < Dk) {
+            row_out[d] = state[i];
+        }
+    }
+"""
+#%file dexter_mlx/decoder.py
+from dataclasses import dataclass
+
+import mlx.core as mx
+import mlx.nn as nn
+import numpy as np
+
+from dexter_mlx.config import (
+    DEFAULT_MROPE_SECTION,
+    FULL_ATTENTION,
+    LINEAR_ATTENTION,
+    MROPE_OFFSETS,
+    MROPE_ROWS,
+    POSITION_AXES,
+)
+from dexter_mlx import tuning
+from dexter_mlx.gated_delta import gated_delta_rule
+
+
+@dataclass(frozen=True)
+class TextShape:
+    hidden: int
+    intermediate: int
+    layer_types: tuple[str, ...]
+    heads: int
+    kv_heads: int
+    head_dim: int
+    rotary_dim: int
+    rope_theta: float
+    mrope_section: tuple[int, int, int]
+    linear_key_heads: int
+    linear_value_heads: int
+    linear_key_dim: int
+    linear_value_dim: int
+    conv_kernel: int
+    eps: float
+
+    @classmethod
+    def read(cls, text_config, num_layers: int) -> "TextShape":
+        rope = text_config.rope_parameters
+        return cls(
+            hidden=text_config.hidden_size,
+            intermediate=text_config.intermediate_size,
+            layer_types=tuple(text_config.layer_types)[: num_layers if num_layers > 0 else None],
+            heads=text_config.num_attention_heads,
+            kv_heads=text_config.num_key_value_heads,
+            head_dim=text_config.head_dim,
+            rotary_dim=int(text_config.head_dim * rope.get("partial_rotary_factor", 1.0)),
+            rope_theta=float(rope["rope_theta"]),
+            mrope_section=tuple(rope.get("mrope_section", DEFAULT_MROPE_SECTION)),
+            linear_key_heads=text_config.linear_num_key_heads,
+            linear_value_heads=text_config.linear_num_value_heads,
+            linear_key_dim=text_config.linear_key_head_dim,
+            linear_value_dim=text_config.linear_value_head_dim,
+            conv_kernel=text_config.linear_conv_kernel_dim,
+            eps=text_config.rms_norm_eps,
+        )
+
+
+def centred_rms_norm(x: mx.array, weight: mx.array, eps: float) -> mx.array:
+    return mx.fast.rms_norm(x.astype(mx.float32), 1.0 + weight.astype(mx.float32), eps).astype(x.dtype)
+
+
+def rotate_half(x: mx.array) -> mx.array:
+    half = x.shape[-1] // 2
+    return mx.concatenate([-x[..., half:], x[..., :half]], axis=-1)
+
+
+def text_rotary_tables(shape: TextShape, positions: np.ndarray) -> tuple[mx.array, mx.array]:
+    if positions.ndim != POSITION_AXES or positions.shape[0] != MROPE_ROWS:
+        raise ValueError(f"m-RoPE positions are (3, B, L), got {positions.shape}")
+    exponents = np.arange(0, shape.rotary_dim, 2, dtype=np.int64).astype(np.float32) / shape.rotary_dim
+    inverse = (1.0 / (np.float32(shape.rope_theta) ** exponents)).astype(np.float32)
+    freqs = positions.astype(np.float32)[..., None] * inverse
+    interleaved = freqs[0].copy()
+    for row, offset in enumerate(MROPE_OFFSETS, start=1):
+        span = slice(offset, shape.mrope_section[row] * 3, 3)
+        interleaved[..., span] = freqs[row][..., span]
+    emb = np.concatenate([interleaved, interleaved], axis=-1)
+    return mx.array(np.cos(emb)), mx.array(np.sin(emb))
+
+
+class FullAttention(nn.Module):
+    def __init__(self, shape: TextShape):
+        super().__init__()
+        self.shape = shape
+        self.q_proj = nn.Linear(shape.hidden, shape.heads * shape.head_dim * 2, bias=False)
+        self.k_proj = nn.Linear(shape.hidden, shape.kv_heads * shape.head_dim, bias=False)
+        self.v_proj = nn.Linear(shape.hidden, shape.kv_heads * shape.head_dim, bias=False)
+        self.o_proj = nn.Linear(shape.heads * shape.head_dim, shape.hidden, bias=False)
+        self.q_norm = nn.RMSNorm(shape.head_dim)
+        self.k_norm = nn.RMSNorm(shape.head_dim)
+
+    def __call__(self, x: mx.array, cos: mx.array, sin: mx.array) -> mx.array:
+        shape = self.shape
+        batch, length, _ = x.shape
+        q_width = shape.heads * shape.head_dim * 2
+        kv_width = shape.kv_heads * shape.head_dim
+        if "qkv_proj" in self:
+            fused = self.qkv_proj(x)
+            q_out, k_out, v_out = mx.split(fused, [q_width, q_width + kv_width], axis=-1)
+        else:
+            q_out, k_out, v_out = self.q_proj(x), self.k_proj(x), self.v_proj(x)
+        projected = q_out.reshape(batch, length, shape.heads, 2 * shape.head_dim)
+        query, gate = projected[..., : shape.head_dim], projected[..., shape.head_dim :]
+        query = centred_rms_norm(query, self.q_norm.weight, shape.eps).transpose(0, 2, 1, 3)
+        key = k_out.reshape(batch, length, shape.kv_heads, shape.head_dim)
+        key = centred_rms_norm(key, self.k_norm.weight, shape.eps).transpose(0, 2, 1, 3)
+        value = v_out.reshape(batch, length, shape.kv_heads, shape.head_dim).transpose(0, 2, 1, 3)
+        query, key = self.rotate(query, cos, sin), self.rotate(key, cos, sin)
+        out = mx.fast.scaled_dot_product_attention(query, key, value, scale=shape.head_dim**-0.5, mask="causal")
+        out = out.transpose(0, 2, 1, 3).reshape(batch, length, -1)
+        return self.o_proj(out * mx.sigmoid(gate.reshape(batch, length, -1)))
+
+    def fuse(self) -> None:
+        self.qkv_proj = fuse_linears([self.q_proj, self.k_proj, self.v_proj])
+        for name in ("q_proj", "k_proj", "v_proj"):
+            self.pop(name)
+
+    def rotate(self, states: mx.array, cos: mx.array, sin: mx.array) -> mx.array:
+        rotary = self.shape.rotary_dim
+        turned, kept = states[..., :rotary], states[..., rotary:]
+        cos, sin = cos[:, None].astype(states.dtype), sin[:, None].astype(states.dtype)
+        return mx.concatenate([turned * cos + rotate_half(turned) * sin, kept], axis=-1)
+
+
+class GatedNorm(nn.Module):
+    def __init__(self, dim: int, eps: float):
+        super().__init__()
+        self.weight = mx.ones((dim,))
+        self.eps = eps
+
+    def __call__(self, x: mx.array, gate: mx.array) -> mx.array:
+        normed = mx.fast.rms_norm(x.astype(mx.float32), None, self.eps).astype(x.dtype)
+        scaled = self.weight.astype(mx.float32) * normed.astype(mx.float32)
+        return (scaled * nn.silu(gate.astype(mx.float32))).astype(x.dtype)
+
+
+class GatedDeltaNet(nn.Module):
+    def __init__(self, shape: TextShape):
+        super().__init__()
+        self.shape = shape
+        self.key_width = shape.linear_key_heads * shape.linear_key_dim
+        self.value_width = shape.linear_value_heads * shape.linear_value_dim
+        conv_width = 2 * self.key_width + self.value_width
+        self.in_proj_qkv = nn.Linear(shape.hidden, conv_width, bias=False)
+        self.in_proj_z = nn.Linear(shape.hidden, self.value_width, bias=False)
+        self.in_proj_b = nn.Linear(shape.hidden, shape.linear_value_heads, bias=False)
+        self.in_proj_a = nn.Linear(shape.hidden, shape.linear_value_heads, bias=False)
+        self.conv_weight = mx.zeros((conv_width, shape.conv_kernel, 1))
+        self.A_log = mx.zeros((shape.linear_value_heads,))
+        self.dt_bias = mx.ones((shape.linear_value_heads,))
+        self.norm = GatedNorm(shape.linear_value_dim, shape.eps)
+        self.out_proj = nn.Linear(self.value_width, shape.hidden, bias=False)
+
+    def __call__(self, x: mx.array) -> mx.array:
+        shape = self.shape
+        batch, length, _ = x.shape
+        conv_width = 2 * self.key_width + self.value_width
+        if "in_proj_all" in self:
+            fused = self.in_proj_all(x)
+            cut = [conv_width, conv_width + self.value_width, conv_width + self.value_width + shape.linear_value_heads]
+            mixed, z_out, b_out, a_out = mx.split(fused, cut, axis=-1)
+        else:
+            mixed, z_out = self.in_proj_qkv(x), None
+            b_out, a_out = self.in_proj_b(x), self.in_proj_a(x)
+        padded = mx.pad(mixed, [(0, 0), (shape.conv_kernel - 1, 0), (0, 0)])
+        conv = mx.conv1d(padded.astype(mx.float32), self.conv_weight.astype(mx.float32), groups=mixed.shape[-1])
+        mixed = nn.silu(conv.astype(mixed.dtype))
+        query = mixed[..., : self.key_width].reshape(batch, length, shape.linear_key_heads, shape.linear_key_dim)
+        key = mixed[..., self.key_width : 2 * self.key_width].reshape(
+            batch, length, shape.linear_key_heads, shape.linear_key_dim
+        )
+        value = mixed[..., 2 * self.key_width :].reshape(
+            batch, length, shape.linear_value_heads, shape.linear_value_dim
+        )
+        beta = mx.sigmoid(b_out.astype(mx.float32))
+        softplus = nn.softplus(a_out.astype(mx.float32) + self.dt_bias.astype(mx.float32))
+        log_decay = -mx.exp(self.A_log.astype(mx.float32)) * softplus
+        state = mx.zeros((batch, shape.linear_value_heads, shape.linear_value_dim, shape.linear_key_dim))
+        out, _ = gated_delta_rule(query, key, value, log_decay, beta, state)
+        z_out = self.in_proj_z(x) if z_out is None else z_out
+        z = z_out.reshape(batch, length, shape.linear_value_heads, shape.linear_value_dim)
+        out = self.norm(out.astype(x.dtype), z).reshape(batch, length, self.value_width)
+        return self.out_proj(out)
+
+    def fuse(self) -> None:
+        self.in_proj_all = fuse_linears([self.in_proj_qkv, self.in_proj_z, self.in_proj_b, self.in_proj_a])
+        for name in ("in_proj_qkv", "in_proj_z", "in_proj_b", "in_proj_a"):
+            self.pop(name)
+
+
+class Mlp(nn.Module):
+    def __init__(self, hidden: int, intermediate: int):
+        super().__init__()
+        self.gate_proj = nn.Linear(hidden, intermediate, bias=False)
+        self.up_proj = nn.Linear(hidden, intermediate, bias=False)
+        self.down_proj = nn.Linear(intermediate, hidden, bias=False)
+
+    def __call__(self, x: mx.array) -> mx.array:
+        if "gate_up_proj" in self:
+            gate, up = mx.split(self.gate_up_proj(x), 2, axis=-1)
+        else:
+            gate, up = self.gate_proj(x), self.up_proj(x)
+        return self.down_proj(nn.silu(gate) * up)
+
+    def fuse(self) -> None:
+        self.gate_up_proj = fuse_linears([self.gate_proj, self.up_proj])
+        for name in ("gate_proj", "up_proj"):
+            self.pop(name)
+
+
+class DecoderLayer(nn.Module):
+    def __init__(self, shape: TextShape, layer_type: str):
+        super().__init__()
+        self.shape = shape
+        self.layer_type = layer_type
+        if layer_type == FULL_ATTENTION:
+            self.self_attn = FullAttention(shape)
+        elif layer_type == LINEAR_ATTENTION:
+            self.linear_attn = GatedDeltaNet(shape)
+        else:
+            raise ValueError(f"unknown Qwen3.5 layer type {layer_type!r}")
+        self.input_layernorm = nn.RMSNorm(shape.hidden)
+        self.post_attention_layernorm = nn.RMSNorm(shape.hidden)
+        self.mlp = Mlp(shape.hidden, shape.intermediate)
+
+    def __call__(self, x: mx.array, cos: mx.array, sin: mx.array) -> mx.array:
+        normed = centred_rms_norm(x, self.input_layernorm.weight, self.shape.eps)
+        if self.layer_type == FULL_ATTENTION:
+            mixed = x + self.self_attn(normed, cos, sin)
+        else:
+            mixed = x + self.linear_attn(normed)
+        return mixed + self.mlp(centred_rms_norm(mixed, self.post_attention_layernorm.weight, self.shape.eps))
+
+    def fuse(self) -> None:
+        (self.self_attn if self.layer_type == FULL_ATTENTION else self.linear_attn).fuse()
+        self.mlp.fuse()
+
+
+class TextDecoder(nn.Module):
+    def __init__(self, shape: TextShape):
+        super().__init__()
+        self.shape = shape
+        self.layers = [DecoderLayer(shape, layer_type) for layer_type in shape.layer_types]
+        self.norm = nn.RMSNorm(shape.hidden)
+
+    def __call__(self, embeds: mx.array, positions: np.ndarray) -> mx.array:
+        cos, sin = text_rotary_tables(self.shape, positions)
+        hidden = embeds
+        for forward in self.forwards():
+            hidden = forward(hidden, cos, sin)
+        return centred_rms_norm(hidden, self.norm.weight, self.shape.eps)
+
+    def forwards(self):
+        if not tuning.CURRENT.compile:
+            return self.layers
+        if not hasattr(self, "_compiled"):
+            # Weights are frozen at inference, so each compiled layer captures them as constants.
+            object.__setattr__(self, "_compiled", [mx.compile(layer.__call__) for layer in self.layers])
+        return self._compiled
+
+
+def fuse_linears(parts: list[nn.Linear]) -> nn.Linear:
+    weight = mx.concatenate([part.weight for part in parts], axis=0)
+    fused = nn.Linear(weight.shape[1], weight.shape[0], bias=False)
+    fused.weight = weight
+    return fused
+#%file dexter_mlx/gated_delta.py
+import functools
+import math
+
+import mlx.core as mx
+
+from dexter_mlx import tuning
+from dexter_mlx.config import L2_EPS, SIMD_WIDTH, SOURCE, TILED_ROWS, TILED_SOURCE, TILED_STEPS, VALUE_ROWS_PER_GROUP
+
+
+@functools.cache
+def build_kernel(variant: str = "serial"):
+    return mx.fast.metal_kernel(
+        name=f"dexter_gated_delta_{variant}",
+        input_names=["q", "k", "v", "decay", "beta", "state_in", "T"],
+        output_names=["y", "state_out"],
+        source=SOURCE if variant == "serial" else TILED_SOURCE,
+    )
+
+
+def l2_normalize(x: mx.array) -> mx.array:
+    x = x.astype(mx.float32)
+    return x * mx.rsqrt((x * x).sum(axis=-1, keepdims=True) + L2_EPS)
+
+
+def gated_delta_rule(
+    query: mx.array,
+    key: mx.array,
+    value: mx.array,
+    log_decay: mx.array,
+    beta: mx.array,
+    state: mx.array,
+    variant: str | None = None,
+) -> tuple[mx.array, mx.array]:
+    variant = variant or tuning.CURRENT.gdn_kernel
+    batch, length, key_heads, key_dim = query.shape
+    value_heads, value_dim = value.shape[-2:]
+    if value_heads % key_heads:
+        raise ValueError(f"{value_heads} value heads do not group over {key_heads} key heads")
+    query = l2_normalize(query) * (1.0 / math.sqrt(key_dim))
+    key = l2_normalize(key)
+    template = [
+        ("Hk", key_heads),
+        ("Hv", value_heads),
+        ("Dk", key_dim),
+        ("Dv", value_dim),
+        ("PER_LANE", -(-key_dim // SIMD_WIDTH)),
+        ("FILLS_LANES", key_dim % SIMD_WIDTH == 0),
+    ]
+    if variant == "serial":
+        rows = math.gcd(value_dim, VALUE_ROWS_PER_GROUP)
+    else:
+        rows = math.gcd(value_dim, TILED_ROWS)
+        template += [("R", rows), ("TT", TILED_STEPS)]
+    return build_kernel(variant)(
+        inputs=[
+            query,
+            key,
+            value.astype(mx.float32),
+            mx.exp(log_decay.astype(mx.float32)),
+            beta.astype(mx.float32),
+            state.astype(mx.float32),
+            length,
+        ],
+        template=template,
+        grid=(SIMD_WIDTH, value_dim, batch * value_heads),
+        threadgroup=(SIMD_WIDTH, rows, 1),
+        output_shapes=[(batch, length, value_heads, value_dim), state.shape],
+        output_dtypes=[mx.float32, mx.float32],
+    )
+#%file dexter_mlx/tuning.py
+"""Optimization switches for one Octave candidate. Defaults reproduce upstream exactly."""
+
+from dataclasses import dataclass, fields
+
+import mlx.core as mx
+
+DTYPES = {"bf16": mx.bfloat16, "fp16": mx.float16, "fp32": mx.float32}
+
+
+@dataclass(frozen=True)
+class Tuning:
+    dtype: str = "bf16"
+    compile: bool = False          # C1: mx.compile vision blocks and decoder layers
+    fused_proj: bool = False       # C2: one matmul for GDN qkv+z+b+a, attention q+k+v, MLP gate+up
+    gdn_kernel: str = "serial"     # C3: serial (upstream) | tiled (k/q/v/decay/beta staged per threadgroup)
+    quant_bits: int = 0            # C4: 0 = off, 8 or 4 = nn.quantize on the Linear layers
+    quant_group: int = 64
+    parallel_decode: bool = False  # C5: decode the two JPEGs of a fire concurrently
+
+    @classmethod
+    def from_dict(cls, raw: dict) -> "Tuning":
+        names = {f.name for f in fields(cls)}
+        unknown = set(raw) - names
+        if unknown:
+            raise ValueError(f"unknown tuning keys {sorted(unknown)}")
+        tuning = cls(**raw)
+        if tuning.dtype not in DTYPES or tuning.gdn_kernel not in ("serial", "tiled"):
+            raise ValueError(f"bad tuning {tuning}")
+        if tuning.quant_bits not in (0, 4, 8):
+            raise ValueError(f"bad quant bits {tuning.quant_bits}")
+        return tuning
+
+    @property
+    def mx_dtype(self) -> mx.Dtype:
+        return DTYPES[self.dtype]
+
+
+CURRENT = Tuning()
+
+
+def set_current(tuning: Tuning) -> None:
+    global CURRENT
+    CURRENT = tuning
+#%file dexter_mlx/vision.py
+from dataclasses import dataclass
+
+import mlx.core as mx
+import mlx.nn as nn
+import numpy as np
+import torch
+
+from dexter_mlx import tuning
+from dexter_mlx.config import LAYER_NORM_EPS, ROTARY_THETA
+
+
+@dataclass(frozen=True)
+class VisionShape:
+    depth: int
+    hidden: int
+    intermediate: int
+    heads: int
+    patch: int
+    temporal_patch: int
+    merge: int
+    out_hidden: int
+    position_side: int
+    in_channels: int
+
+    @classmethod
+    def read(cls, vision_config) -> "VisionShape":
+        side = int(vision_config.num_position_embeddings**0.5)
+        return cls(
+            depth=vision_config.depth,
+            hidden=vision_config.hidden_size,
+            intermediate=vision_config.intermediate_size,
+            heads=vision_config.num_heads,
+            patch=vision_config.patch_size,
+            temporal_patch=vision_config.temporal_patch_size,
+            merge=vision_config.spatial_merge_size,
+            out_hidden=vision_config.out_hidden_size,
+            position_side=side,
+            in_channels=vision_config.in_channels,
+        )
+
+
+@dataclass(frozen=True)
+class GridTables:
+    indices: mx.array
+    weights: mx.array
+    cos: mx.array
+    sin: mx.array
+
+
+def interpolation_table(shape: VisionShape, height: int, width: int) -> tuple[np.ndarray, np.ndarray]:
+    side = shape.position_side
+    rows = torch.linspace(0, side - 1, height)
+    cols = torch.linspace(0, side - 1, width)
+    rows_floor, cols_floor = rows.int(), cols.int()
+    rows_ceil = (rows_floor + 1).clip(max=side - 1)
+    cols_ceil = (cols_floor + 1).clip(max=side - 1)
+    dh, dw = rows - rows_floor, cols - cols_floor
+    base, base_ceil = rows_floor * side, rows_ceil * side
+    indices = [
+        (base[:, None] + cols_floor[None]).flatten(),
+        (base[:, None] + cols_ceil[None]).flatten(),
+        (base_ceil[:, None] + cols_floor[None]).flatten(),
+        (base_ceil[:, None] + cols_ceil[None]).flatten(),
+    ]
+    weights = [
+        ((1 - dh)[:, None] * (1 - dw)[None]).flatten(),
+        ((1 - dh)[:, None] * dw[None]).flatten(),
+        (dh[:, None] * (1 - dw)[None]).flatten(),
+        (dh[:, None] * dw[None]).flatten(),
+    ]
+    return torch.stack(indices).numpy(), torch.stack(weights).numpy()
+
+
+def merge_order(shape: VisionShape, height: int, width: int, values: np.ndarray) -> np.ndarray:
+    m = shape.merge
+    grid = values.reshape(*values.shape[:-1], height // m, m, width // m, m)
+    axes = tuple(range(values.ndim - 1))
+    return grid.transpose(*axes, -4, -2, -3, -1).reshape(*values.shape[:-1], -1)
+
+
+def rotary_positions(shape: VisionShape, height: int, width: int) -> np.ndarray:
+    rows = np.repeat(np.arange(height)[:, None], width, axis=1)
+    cols = np.repeat(np.arange(width)[None], height, axis=0)
+    coords = np.stack([rows, cols]).reshape(2, -1)
+    return merge_order(shape, height, width, coords).T
+
+
+def build_grid_tables(shape: VisionShape, height: int, width: int) -> GridTables:
+    indices, weights = interpolation_table(shape, height, width)
+    head_dim = shape.hidden // shape.heads
+    rotary_dim = head_dim // 2
+    inverse = 1.0 / (ROTARY_THETA ** (np.arange(0, rotary_dim, 2, dtype=np.float32) / rotary_dim))
+    table = np.outer(np.arange(max(height, width), dtype=np.float32), inverse.astype(np.float32))
+    positions = rotary_positions(shape, height, width)
+    rotary = table[positions].reshape(len(positions), -1)
+    emb = np.concatenate([rotary, rotary], axis=-1).astype(np.float32)
+    return GridTables(
+        indices=mx.array(merge_order(shape, height, width, indices)),
+        weights=mx.array(merge_order(shape, height, width, weights)),
+        cos=mx.array(np.cos(emb)),
+        sin=mx.array(np.sin(emb)),
+    )
+
+
+def rotate_half(x: mx.array) -> mx.array:
+    half = x.shape[-1] // 2
+    return mx.concatenate([-x[..., half:], x[..., :half]], axis=-1)
+
+
+class VisionAttention(nn.Module):
+    def __init__(self, shape: VisionShape):
+        super().__init__()
+        self.heads = shape.heads
+        self.qkv = nn.Linear(shape.hidden, 3 * shape.hidden)
+        self.proj = nn.Linear(shape.hidden, shape.hidden)
+
+    def __call__(self, x: mx.array, cos: mx.array, sin: mx.array) -> mx.array:
+        length = x.shape[0]
+        qkv = self.qkv(x).reshape(length, 3, self.heads, -1)
+        query, key, value = qkv[:, 0], qkv[:, 1], qkv[:, 2]
+        cos, sin = cos[:, None], sin[:, None]
+        query = (query.astype(mx.float32) * cos + rotate_half(query.astype(mx.float32)) * sin).astype(x.dtype)
+        key = (key.astype(mx.float32) * cos + rotate_half(key.astype(mx.float32)) * sin).astype(x.dtype)
+        query, key, value = (state.transpose(1, 0, 2)[None] for state in (query, key, value))
+        out = mx.fast.scaled_dot_product_attention(query, key, value, scale=query.shape[-1] ** -0.5)
+        return self.proj(out[0].transpose(1, 0, 2).reshape(length, -1))
+
+
+class VisionMlp(nn.Module):
+    def __init__(self, shape: VisionShape):
+        super().__init__()
+        self.linear_fc1 = nn.Linear(shape.hidden, shape.intermediate)
+        self.linear_fc2 = nn.Linear(shape.intermediate, shape.hidden)
+
+    def __call__(self, x: mx.array) -> mx.array:
+        return self.linear_fc2(nn.gelu_approx(self.linear_fc1(x)))
+
+
+class VisionBlock(nn.Module):
+    def __init__(self, shape: VisionShape):
+        super().__init__()
+        self.norm1 = nn.LayerNorm(shape.hidden, eps=LAYER_NORM_EPS)
+        self.norm2 = nn.LayerNorm(shape.hidden, eps=LAYER_NORM_EPS)
+        self.attn = VisionAttention(shape)
+        self.mlp = VisionMlp(shape)
+
+    def __call__(self, x: mx.array, cos: mx.array, sin: mx.array) -> mx.array:
+        x = x + self.attn(self.norm1(x), cos, sin)
+        return x + self.mlp(self.norm2(x))
+
+
+class PatchMerger(nn.Module):
+    def __init__(self, shape: VisionShape):
+        super().__init__()
+        merged = shape.hidden * shape.merge**2
+        self.norm = nn.LayerNorm(shape.hidden, eps=LAYER_NORM_EPS)
+        self.linear_fc1 = nn.Linear(merged, merged)
+        self.linear_fc2 = nn.Linear(merged, shape.out_hidden)
+        self.merged = merged
+
+    def __call__(self, x: mx.array) -> mx.array:
+        x = self.norm(x).reshape(-1, self.merged)
+        return self.linear_fc2(nn.gelu(self.linear_fc1(x)))
+
+
+class VisionTower(nn.Module):
+    def __init__(self, shape: VisionShape):
+        super().__init__()
+        self.shape = shape
+        patch_values = shape.in_channels * shape.temporal_patch * shape.patch**2
+        self.patch_embed = nn.Linear(patch_values, shape.hidden)
+        self.pos_embed = nn.Embedding(shape.position_side**2, shape.hidden)
+        self.blocks = [VisionBlock(shape) for _ in range(shape.depth)]
+        self.merger = PatchMerger(shape)
+        self.tables: dict[tuple[int, int], GridTables] = {}
+
+    def __call__(self, flat_patches: mx.array, height: int, width: int) -> mx.array:
+        if flat_patches.shape[0] != height * width:
+            raise ValueError(f"{flat_patches.shape[0]} patches do not fill a {height}x{width} grid")
+        tables = self.grid_tables(height, width)
+        hidden = self.patch_embed(flat_patches.astype(self.pos_embed.weight.dtype))
+        table = self.pos_embed.weight
+        positions = (table[tables.indices] * tables.weights[..., None].astype(table.dtype)).sum(axis=0)
+        hidden = hidden + positions
+        for forward in self.forwards():
+            hidden = forward(hidden, tables.cos, tables.sin)
+        return self.merger(hidden)
+
+    def forwards(self):
+        if not tuning.CURRENT.compile:
+            return self.blocks
+        if not hasattr(self, "_compiled"):
+            object.__setattr__(self, "_compiled", [mx.compile(block.__call__) for block in self.blocks])
+        return self._compiled
+
+    def grid_tables(self, height: int, width: int) -> GridTables:
+        if (height, width) not in self.tables:
+            self.tables[(height, width)] = build_grid_tables(self.shape, height, width)
+        return self.tables[(height, width)]
+#%file dexter_server/mlx_runner.py
+import logging
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+
+import mlx.core as mx
+import numpy as np
+import torch
+from dexter_mlx import tuning
+from dexter_mlx.backbone import Image, MlxBackbone, PrefixInputs, finalize_backbone, load_backbone_weights
+from dexter_mlx.decoder import TextShape
+from dexter_mlx.vision import VisionShape
+from safetensors.torch import load_file
+from transformers import AutoConfig
+
+from dexter_model.episode import SOURCE_SCREEN_WH, PixelSize, obs_frame_dt
+from dexter_model.inference import (
+    HostCopy,
+    decode_steps,
+    load_checkpoint_stats,
+    load_row_preparation,
+    read_outputs,
+    require_step_pointer,
+    select_outputs,
+    validate_pointer_normalization,
+)
+from dexter_model.policy import (
+    GuiVLAConfig,
+    HeadsOnly,
+    fovea_pixels,
+    frame_pixels,
+    history_state,
+)
+from dexter_model.prefix import (
+    PrefixLayout,
+    assemble_prefix_batch,
+    build_batch_layout,
+    count_head_slots,
+    count_layout_tokens,
+    flat_patchify_qwen_vision,
+    require_layout_fits,
+)
+from dexter_server.config import (
+    HEAD_MODULES,
+    HEAD_PREFIX,
+    PRETRAINED_DIR,
+    SEGMENTS,
+    WEIGHTS_FILE,
+)
+from dexter_server.runner import (
+    Fire,
+    decode_jpeg_chw,
+    require_fire_shapes,
+    FireResult,
+    Runner,
+    loadable_checkpoint,
+    require_dexter_config,
+)
+
+log = logging.getLogger(__name__)
+
+
+def load_heads(config: GuiVLAConfig, hidden: int, weights_file: Path) -> HeadsOnly:
+    state = {
+        key.removeprefix(HEAD_PREFIX): value
+        for key, value in load_file(str(weights_file)).items()
+        if key.removeprefix(HEAD_PREFIX).startswith(HEAD_MODULES)
+    }
+    heads = HeadsOnly(config, hidden)
+    heads.load_state_dict(state, strict=True)
+    heads.float().eval()
+    heads.pointer_head.use_fp32()
+    return heads
+
+
+def require_causal_layout(layout: PrefixLayout) -> None:
+    if not (layout.pad_masks.all() and layout.att_masks.all()):
+        raise ValueError(
+            "the MLX decoder runs a plain causal prefix; this layout pads or shares attention blocks"
+        )
+
+
+@dataclass(frozen=True)
+class PreparedFire:
+    batch: dict
+    layout: PrefixLayout
+    inputs: PrefixInputs
+    state: torch.Tensor
+
+
+class MlxRunner(Runner):
+    def __init__(
+        self,
+        preparation,
+        backbone: MlxBackbone,
+        heads: HeadsOnly,
+        config: GuiVLAConfig,
+        vision_config,
+        action_stats: dict,
+        capture_sizes: tuple[PixelSize, ...],
+    ):
+        super().__init__(
+            config,
+            preparation.rows.image_pipeline,
+            capture_sizes,
+            ThreadPoolExecutor(max_workers=1),
+        )
+        self.rows = preparation.rows
+        self.layout_spec = preparation.layout_spec
+        self.backbone = backbone
+        self.heads = heads
+        self.stats = self.rows.stats
+        self.vision_config = vision_config
+        self.action_stats = action_stats
+        self.max_image_pixels = config.effective_max_image_pixels
+        self.decoders = ThreadPoolExecutor(max_workers=2) if tuning.CURRENT.parallel_decode else None
+
+    def read_fire(self, fire: Fire) -> tuple[list[torch.Tensor], list[torch.Tensor]]:
+        if self.decoders is None:
+            return super().read_fire(fire)
+        require_fire_shapes(fire, self.model_config)
+        frames = list(self.decoders.map(decode_jpeg_chw, fire.jpegs))
+        for frame in frames:
+            self.sizes.require(PixelSize(width=frame.shape[2], height=frame.shape[1]))
+        return frames, [torch.tensor(state, dtype=torch.float32) for state in fire.states]
+
+    @classmethod
+    def load(
+        cls,
+        model_dir: Path,
+        dtype: mx.Dtype,
+        capture_sizes: tuple[PixelSize, ...],
+        settings: tuning.Tuning | None = None,
+    ) -> "MlxRunner":
+        if settings is not None:
+            tuning.set_current(settings)
+            dtype = settings.mx_dtype
+        with loadable_checkpoint(model_dir) as checkpoint_dir:
+            pretrained = checkpoint_dir / PRETRAINED_DIR
+            config = GuiVLAConfig.from_pretrained(pretrained)
+            require_dexter_config(config)
+            preparation = load_row_preparation(checkpoint_dir)
+            vlm = AutoConfig.from_pretrained(config.vlm_model_name)
+            action_stats = load_checkpoint_stats(pretrained)["action"]
+            validate_pointer_normalization(config, action_stats)
+            backbone = MlxBackbone(
+                TextShape.read(vlm.text_config, config.num_vlm_layers),
+                VisionShape.read(vlm.vision_config),
+                config.action_dim,
+                config.head_token_count,
+            )
+            load_backbone_weights(backbone, pretrained / WEIGHTS_FILE, dtype)
+            finalize_backbone(backbone, tuning.CURRENT)
+            heads = load_heads(
+                config, vlm.text_config.hidden_size, pretrained / WEIGHTS_FILE
+            )
+        log.info("loaded the MLX backbone in %s", dtype)
+        return cls(
+            preparation,
+            backbone,
+            heads,
+            config,
+            vlm.vision_config,
+            action_stats,
+            capture_sizes,
+        )
+
+    def run(self, fire: Fire) -> FireResult:
+        prepared = self.prepare(fire)
+        outputs = self.backbone.encode_prefix(prepared.inputs)
+        actions, raw, pointer, status = self.read_heads(
+            prepared, outputs.embeds, outputs.hidden
+        )
+        if not np.isfinite(raw).all():
+            raise ValueError("the model returned a non-finite chunk")
+        return FireResult(
+            actions[0], tuple(pointer[0].tolist()), tuple(status[0].tolist())
+        )
+
+    def prepare(self, fire: Fire) -> PreparedFire:
+        frames, states = self.read_fire(fire)
+        batch = self.rows.prepare(frames, states, fire.task)
+        obs_dt = torch.from_numpy(obs_frame_dt([fire.times]))
+        layout = build_batch_layout(self.layout_spec, self.stats, batch, obs_dt)
+        require_causal_layout(layout)
+        state = history_state(self.model_config, batch)
+        [frame_image] = frame_pixels(
+            self.model_config, batch, self.stats, self.max_image_pixels
+        )
+        [fovea_image] = fovea_pixels(self.model_config, batch, self.stats)
+        frame, fovea = self.patchify(frame_image), self.patchify(fovea_image)
+        require_layout_fits(
+            layout,
+            [
+                (
+                    frame.height // self.vision_config.spatial_merge_size,
+                    frame.width // self.vision_config.spatial_merge_size,
+                )
+            ],
+            n_states=state.shape[1],
+            fovea_grids=[
+                (
+                    fovea.height // self.vision_config.spatial_merge_size,
+                    fovea.width // self.vision_config.spatial_merge_size,
+                )
+            ],
+            head_tokens=self.model_config.head_token_count,
+        )
+        projection = self.model_config.action_coordinates.encode(
+            state, batch.get(SOURCE_SCREEN_WH)
+        )
+        inputs = PrefixInputs(
+            token_ids=layout.token_ids.numpy(),
+            projection_state=projection.float().numpy(),
+            frame=frame,
+            fovea=fovea,
+            segment=layout.segment.numpy(),
+            index=layout.index.numpy(),
+            pad_masks=layout.pad_masks.numpy(),
+            positions=layout.positions.permute(2, 0, 1).numpy(),
+            segments=SEGMENTS,
+        )
+        return PreparedFire(batch, layout, inputs, state)
+
+    def patchify(self, pixels: torch.Tensor) -> Image:
+        vision = self.vision_config
+        flat, grid = flat_patchify_qwen_vision(
+            pixels.unsqueeze(0),
+            vision.patch_size,
+            vision.temporal_patch_size,
+            vision.spatial_merge_size,
+        )
+        return Image(flat.float().numpy(), int(grid[0, 1]), int(grid[0, 2]))
+
+    def read_heads(
+        self, prepared: PreparedFire, embeds: np.ndarray, hidden: np.ndarray
+    ):
+        layout = prepared.layout
+        prefix = assemble_prefix_batch(
+            layout,
+            torch.from_numpy(embeds),
+            count_layout_tokens(layout),
+            count_head_slots(layout),
+        )
+        batch = prepared.batch
+        with torch.inference_mode():
+            auxiliary = self.heads.predict_heads(torch.from_numpy(hidden), prefix)
+            require_step_pointer(auxiliary)
+            x_t = decode_steps(
+                self.heads, auxiliary, prepared.state, batch.get(SOURCE_SCREEN_WH)
+            )
+            outputs = select_outputs(
+                self.model_config, x_t, batch, self.action_stats, auxiliary
+            )
+        return read_outputs(HostCopy.start(outputs).wait())

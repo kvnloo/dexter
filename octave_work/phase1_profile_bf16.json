@@ -1,0 +1,66 @@
+{
+ "dtype": "bf16",
+ "load_s": 1.56473945901962,
+ "seq_len": 1114,
+ "frame_grid": [
+  34,
+  56
+ ],
+ "fovea_grid": [
+  42,
+  42
+ ],
+ "e2e_per_fire": {
+  "fire_0": {
+   "p50": 112.1832709904993,
+   "p95": 113.66406218585325,
+   "min": 110.70141699747182,
+   "max": 114.37616701005027
+  },
+  "fire_1": {
+   "p50": 110.61608348973095,
+   "p95": 111.71996489865705,
+   "min": 109.79520899127237,
+   "max": 111.82537500280887
+  },
+  "fire_2": {
+   "p50": 110.8199789741775,
+   "p95": 112.35191424930235,
+   "min": 109.90120799397118,
+   "max": 112.78570798458531
+  }
+ },
+ "e2e_all": {
+  "n": 60,
+  "p50": 111.32652100059204,
+  "p95": 113.06168365990743,
+  "hz_p50": 8.982585560135146
+ },
+ "peak_mem_gib": 2.7211130745708942,
+ "components_ms_median": {
+  "prepare_total": 8.276958498754539,
+  "prepare.read_fire(jpeg decode)": 3.175874997396022,
+  "prepare.rows.prepare(resize/crop)": 3.0956664995756,
+  "prepare.frame_pixels": 0.551812001504004,
+  "prepare.fovea_pixels": 0.46754149661865085,
+  "prepare.patchify(frame+fovea,torch->numpy)": 0.4413124988786876,
+  "visual(fovea)": 17.222833514097147,
+  "visual(frame)": 18.369020996033214,
+  "text_rotary_tables(numpy)": 0.19104201055597514,
+  "gather_slots": 0.19847898511216044,
+  "language(total)": 61.32254148542415,
+  "language.gdn.in_proj(qkv,z,b,a)(sum over layers)": 9.69593801710289,
+  "language.gdn.conv1d+silu(sum over layers)": 6.020456945407204,
+  "language.gdn.l2norm+gated_delta_kernel(sum over layers)": 22.95425000193063,
+  "language.gdn.gated_norm(sum over layers)": 7.023042533546686,
+  "language.gdn.out_proj(sum over layers)": 4.375770484330133,
+  "language.attn(full)(sum over layers)": 6.632792486925609,
+  "language.mlp(sum over layers)": 17.96652001212351,
+  "language.layernorms(sum over layers)": 3.755459518288262,
+  "encode_prefix(total incl host copy)": 100.13183351838961,
+  "read_heads(torch cpu)": 1.3343544997042045
+ },
+ "mlx": "0.32.5",
+ "torch": "2.10.0",
+ "device": "Device(gpu, 0)"
+}

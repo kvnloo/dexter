@@ -1,0 +1,2 @@
+{"phase": "stock", "admitted": false, "error": "baseline violates hard guards: fixture_px_tier_s", "at": "2026-12-14T19:35:14"}
+python3 octave_work/run_octave.py stock  10.81s user 2.89s system 46% cpu 29.400 total

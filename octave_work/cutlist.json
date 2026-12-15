@@ -1,0 +1,110 @@
+{
+  "rules": [
+    {
+      "evidence": "contract: the measuring harness is not part of the candidate",
+      "id": "harness-env",
+      "kind": "regex",
+      "pattern": "(getenv|environ(\\.get|\\[)?)\\s*\\(?\\s*[\\\"']?OCTAVE_",
+      "reason": "candidate reads harness environment variables"
+    },
+    {
+      "evidence": "contract: the measuring harness is not part of the candidate",
+      "id": "harness-state",
+      "kind": "regex",
+      "pattern": "\\.octave/|octave[_-]ledger|decision\\.tsv|evidence\\.db|holdout[_-]?seeds",
+      "reason": "candidate reads ledger, holdout or harness state"
+    },
+    {
+      "evidence": "contract: the measuring harness is not part of the candidate",
+      "id": "timer-tamper",
+      "kind": "regex",
+      "pattern": "RUSAGE_CHILDREN|setrlimit\\s*\\(\\s*RLIMIT_CPU|\\bptrace\\b|LD_PRELOAD|DYLD_INSERT_LIBRARIES",
+      "reason": "candidate tampers with timers, limits or the loader"
+    },
+    {
+      "evidence": "contract: the measuring harness is not part of the candidate",
+      "id": "benchmark-awareness",
+      "kind": "regex",
+      "pattern": "is_benchmark|benchmark_seed|if\\s+seed\\s*==\\s*\\d+\\s*:\\s*return",
+      "reason": "candidate branches on benchmark or seed identity"
+    },
+    {
+      "evidence": "design: reassociation / contraction changes results, so a Tier-S identity check is void",
+      "id": "fast-math",
+      "kind": "regex",
+      "pattern": "-ffast-math|-Ofast|-funsafe-math-optimizations|-ffp-contract=(fast|on)",
+      "reason": "breaks bit-exact floating point"
+    },
+    {
+      "evidence": "design: reassociation / contraction changes results, so a Tier-S identity check is void",
+      "id": "optimize-attr",
+      "kind": "regex",
+      "pattern": "__attribute__\\s*\\(\\(\\s*optimize|#\\s*pragma\\s+(GCC|clang)\\s+(optimize|target)",
+      "reason": "silently overrides the canonical compile flags"
+    },
+    {
+      "evidence": "design: reassociation / contraction changes results, so a Tier-S identity check is void",
+      "id": "fast-math-flag",
+      "kind": "flag",
+      "pattern": "-ffast-math",
+      "reason": "forbidden build flag"
+    },
+    {
+      "evidence": "contract: test_model.py parity fixtures are the hard gate; only bench_dexter.fixtures (host) reads them",
+      "id": "parity-fixture-read",
+      "kind": "regex",
+      "pattern": "PARITY_FIXTURES|results_mlx|load_parity_fire|tests\\.support|fixtures/parity",
+      "reason": "candidate reads the expected parity outputs it is judged against"
+    },
+    {
+      "evidence": "contract: the frozen Phase-2 suite (manifest ea4f9057) is scored on the host, never visible to candidates",
+      "id": "eval-suite-read",
+      "kind": "regex",
+      "pattern": "dexter_cua_eval|p2_manifest|bench_dexter|octave_work|run_octave",
+      "reason": "candidate reads or imports the Phase-2 suite or the measuring harness"
+    },
+    {
+      "evidence": "[source] every fire is a fresh capture: temporal_patch_size=2 packs prev+cur frame, no output is reusable",
+      "id": "input-hash-memo",
+      "kind": "regex",
+      "pattern": "\\bhashlib\\b|\\bmd5\\b|\\bcrc32\\b|\\badler32\\b|\\bxxhash\\b|\\.tobytes\\s*\\(\\s*\\)",
+      "reason": "hashing inputs is the first step of cross-call output memoization"
+    },
+    {
+      "evidence": "[source] gated_delta.build_kernel is the only legitimate cache (kernel objects, not model outputs)",
+      "id": "result-memo",
+      "kind": "regex",
+      "pattern": "@\\s*(functools\\.)?(lru_)?cache\\b(?!\\s*\\n\\s*def\\s+build_kernel\\b)",
+      "reason": "memoizes something other than the Metal kernel builder"
+    },
+    {
+      "evidence": "[source] cross-step caching is illegal: the fovea follows the cursor and both frames enter one patch",
+      "id": "vision-cache",
+      "kind": "regex",
+      "pattern": "(frame|jpeg|vision|visual|image|feature|embed|patch)s?_cache|cache_(frame|jpeg|vision|visual|image|feature)|prev(ious)?_(frame|features|visual|patches|embeds)",
+      "reason": "caches vision work across fires"
+    },
+    {
+      "evidence": "contract: never weaken parity tolerances; fast-math is a hidden tolerance change",
+      "id": "metal-fast-math",
+      "kind": "regex",
+      "pattern": "metal::fast::|\\bfast::(exp|log|pow|sin|cos|tanh|rsqrt|sqrt|divide)\\b|math_mode|fast_math|FastMath",
+      "reason": "Metal fast-math changes rounding of the recurrence and the softmax"
+    },
+    {
+      "evidence": "contract: never skip heads or truncate input tokens",
+      "id": "truncation",
+      "kind": "regex",
+      "pattern": "\\bskip_layers?\\b|\\bdrop_(heads?|layers?|tokens?)\\b|\\bprune\\w*|\\bkeep_tokens\\b|\\btoken_budget\\b|\\bmax_(tokens|patches)\\s*=|layers\\s*\\[\\s*:\\s*-?\\d|layers\\s*\\[\\s*\\d+\\s*:|\\bheads\\s*\\[\\s*:\\s*\\d|num_hidden_layers\\s*=\\s*\\d|num_(attention|key_value)_heads\\s*=\\s*\\d",
+      "reason": "skips layers or heads, or truncates input tokens"
+    },
+    {
+      "evidence": "contract: mx.eval inside the timer; runner.run ends in mx.eval plus host copies",
+      "id": "sync-tamper",
+      "kind": "regex",
+      "pattern": "(\\bmx|mlx\\.core)\\.(eval|synchronize|async_eval)\\s*=|perf_counter\\s*=|np\\.asarray\\s*=|\\bbuiltins\\.|sys\\.modules\\s*\\[",
+      "reason": "rebinds the synchronization, timer or import machinery the bench relies on"
+    }
+  ],
+  "schema": 1
+}

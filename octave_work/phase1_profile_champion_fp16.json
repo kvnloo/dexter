@@ -1,0 +1,68 @@
+{
+ "dtype": "fp16",
+ "src": "port",
+ "dexter_mlx_path": "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/server/src/dexter_mlx/__init__.py",
+ "load_s": 1.9142438749840949,
+ "seq_len": 1114,
+ "frame_grid": [
+  34,
+  56
+ ],
+ "fovea_grid": [
+  42,
+  42
+ ],
+ "e2e_per_fire": {
+  "fire_0": {
+   "p50": 105.5331249954179,
+   "p95": 106.92743545223493,
+   "min": 104.86699998728,
+   "max": 107.1138340048492
+  },
+  "fire_1": {
+   "p50": 105.23935398668982,
+   "p95": 107.36488541297149,
+   "min": 103.90124999685213,
+   "max": 107.5527079810854
+  },
+  "fire_2": {
+   "p50": 109.37074999674223,
+   "p95": 116.3607333044638,
+   "min": 106.21162498136982,
+   "max": 126.27366598462686
+  }
+ },
+ "e2e_all": {
+  "n": 60,
+  "p50": 106.06837501109112,
+  "p95": 112.66833127447171,
+  "hz_p50": 9.427880835314337
+ },
+ "peak_mem_gib": 2.7531316056847572,
+ "components_ms_median": {
+  "prepare_total": 11.29322849737946,
+  "prepare.read_fire(jpeg decode)": 3.3844580029835925,
+  "prepare.rows.prepare(resize/crop)": 3.5809370019705966,
+  "prepare.frame_pixels": 0.6318954838206992,
+  "prepare.fovea_pixels": 0.5432499892776832,
+  "prepare.patchify(frame+fovea,torch->numpy)": 0.6027505005476996,
+  "visual(fovea)": 14.381541492184624,
+  "visual(frame)": 15.580228995531797,
+  "text_rotary_tables(numpy)": 0.2293954894412309,
+  "gather_slots": 0.30110399529803544,
+  "language(total)": 63.72400000691414,
+  "language.gdn.in_proj(qkv,z,b,a)(sum over layers)": 11.095708498032764,
+  "language.gdn.conv1d+silu(sum over layers)": 11.956377973547205,
+  "language.gdn.l2norm+gated_delta_kernel(sum over layers)": 26.755854982184246,
+  "language.gdn.gated_norm(sum over layers)": 8.161310557625256,
+  "language.gdn.out_proj(sum over layers)": 4.927939022309147,
+  "language.attn(full)(sum over layers)": 7.89445849659387,
+  "language.mlp(sum over layers)": 20.451290940400213,
+  "language.layernorms(sum over layers)": 4.862666974077001,
+  "encode_prefix(total incl host copy)": 91.810270503629,
+  "read_heads(torch cpu)": 1.4962090062908828
+ },
+ "mlx": "0.32.5",
+ "torch": "2.10.0",
+ "device": "Device(gpu, 0)"
+}

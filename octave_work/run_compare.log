@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/octave_work/run_octave.py", line 274, in <module>
+    main()
+    ~~~~^^
+  File "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/octave_work/run_octave.py", line 269, in main
+    {"selftest": cmd_selftest, "stock": cmd_stock, "genesis": cmd_genesis, "aa": cmd_aa,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     "ladder": lambda: cmd_ladder(args.only), "compare": cmd_compare, "diag": cmd_diag}[args.phase]()
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/octave_work/run_octave.py", line 252, in cmd_compare
+    log({**abba(eng, make(STOCK), champ, "compare-vs-stock-bf16"), "champion": config_of(eng.champion_source())})
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/octave_work/run_octave.py", line 209, in abba
+    res = run_tier_b(lambda s: ad.eval_tier_b(a, s).require(), lambda s: ad.eval_tier_b(b, s).require(),
+                     True, FUNNEL, exclude_seeds=(0,))
+  File "/Users/kvn/workspace/repos/octave/octave/archive.py", line 206, in run_tier_b
+    obs = interleaved_run(run_champion, run_candidate, seeds, cfg.scheme)
+  File "/Users/kvn/workspace/repos/octave/octave/evidence.py", line 54, in interleaved_run
+    out.append(Observation(b, slot, arm, seed, float(run_a(seed) if arm == "A" else run_b(seed))))
+                                                                                    ~~~~~^^^^^^
+  File "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/octave_work/run_octave.py", line 209, in <lambda>
+    res = run_tier_b(lambda s: ad.eval_tier_b(a, s).require(), lambda s: ad.eval_tier_b(b, s).require(),
+                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/kvn/workspace/repos/octave/octave/adapter.py", line 65, in require
+    raise EvaluationError(self.detail or "evaluation failed")
+octave.adapter.EvaluationError: exit -15

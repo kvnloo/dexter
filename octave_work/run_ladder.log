@@ -1,0 +1,22 @@
+{"phase": "ladder", "name": "C1-compile", "config": {"dtype": "fp32", "compile": true}, "base": {"dtype": "fp32"}, "stage": "admission", "verdict": "KEEP", "promoted": true, "sha": "266e196a1c09446b38a5605b6761c1c0a15678ddecab23ff734c9782041714b7", "reason": "promoted", "decision": {"verdict": "KEEP", "n": 10, "mean": 0.10278808621445668, "ci_low": 0.0946981277921418, "ci_high": 0.10960960022224124, "p_value": 0.0009765625, "wins": 10, "losses": 0, "ties": 0, "reasons": []}, "champion_tier_s": 122.25245848821942, "minutes": 10.44604249515008, "at": "2026-12-14T19:58:42"}
+Traceback (most recent call last):
+  File "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/octave_work/run_octave.py", line 252, in <module>
+    main()
+    ~~~~^^
+  File "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/octave_work/run_octave.py", line 247, in main
+    {"selftest": cmd_selftest, "stock": cmd_stock, "genesis": cmd_genesis, "aa": cmd_aa,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     "ladder": lambda: cmd_ladder(args.only), "compare": cmd_compare}[args.phase]()
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/octave_work/run_octave.py", line 248, in <lambda>
+    "ladder": lambda: cmd_ladder(args.only), "compare": cmd_compare}[args.phase]()
+                      ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/kvn/workspace/sandbox/wt/neon-dexter-octave/octave_work/run_octave.py", line 227, in cmd_ladder
+    eng._refresh_champion()  # re-measure the champion now: the host load drifts between steps
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/kvn/workspace/repos/octave/octave/engine.py", line 114, in _refresh_champion
+    self._champ_s = self.adapter.eval_tier_s(self.champion_artifact()).require()
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/kvn/workspace/repos/octave/octave/adapter.py", line 65, in require
+    raise EvaluationError(self.detail or "evaluation failed")
+octave.adapter.EvaluationError: exit -15

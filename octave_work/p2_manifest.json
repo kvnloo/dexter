@@ -1,0 +1,603 @@
+{
+ "font": "/System/Library/Fonts/Helvetica.ttc",
+ "font_sha256": "658718d77497145281cb0ec45ff2fe7c6e18062b2a38f837d0d792d9be3a9ba3",
+ "grounding": [
+  {
+   "box": [
+    907,
+    575,
+    1067,
+    625
+   ],
+   "gesture": "click",
+   "id": "g01",
+   "instruction": "Click the blue Submit button",
+   "jpeg_sha256": "4463d8de0d8cbf74838459c56b814b97c1bcf3df9ab0e4c445259280bcb3f3cc",
+   "paraphrase": "Press the button that sends the form",
+   "screen": "settings",
+   "start": [
+    0.2,
+    0.3
+   ],
+   "target": "Submit",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "box": [
+    341,
+    764,
+    501,
+    814
+   ],
+   "gesture": "click",
+   "id": "g02",
+   "instruction": "Click the Cancel button",
+   "jpeg_sha256": "4a45f3de0520c0d5245094ec2a9c81b83e5ad5fbf4f88ac176674e4e5ee67cda",
+   "paraphrase": "Dismiss this dialog without saving",
+   "screen": "settings",
+   "start": [
+    0.7,
+    0.75
+   ],
+   "target": "Cancel",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "box": [
+    6,
+    2,
+    50,
+    24
+   ],
+   "gesture": "click",
+   "id": "g03",
+   "instruction": "Open the File menu",
+   "jpeg_sha256": "669081249e151e4295e63254fa2436ac9a2ed6690aed83cdce1a9ec07ef34a2f",
+   "paraphrase": "Show the options in the first menu at the top",
+   "screen": "settings",
+   "start": [
+    0.5,
+    0.5
+   ],
+   "target": "menu:File",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "box": [
+    470,
+    480,
+    810,
+    524
+   ],
+   "gesture": "click",
+   "id": "g04",
+   "instruction": "Click the green Sign in button",
+   "jpeg_sha256": "28093075a93f57d791b195646e13243490729ffc0d80e15482b12ded0d3615b5",
+   "paraphrase": "Log me in",
+   "screen": "login",
+   "start": [
+    0.1,
+    0.1
+   ],
+   "target": "Sign in",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "box": [
+    513,
+    296,
+    853,
+    328
+   ],
+   "gesture": "click",
+   "id": "g05",
+   "instruction": "Click the Email field",
+   "jpeg_sha256": "f4dcd82aaa4ce08b9fb2f3130c7bf580b691d8256e4d9e9ca01961f5cab87302",
+   "paraphrase": "Put the cursor where my email address goes",
+   "screen": "login",
+   "start": [
+    0.8,
+    0.8
+   ],
+   "target": "field:Email",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "box": [
+    442,
+    524,
+    582,
+    548
+   ],
+   "gesture": "click",
+   "id": "g06",
+   "instruction": "Click the Forgot password? link",
+   "jpeg_sha256": "a63ef1f6dde246545650516990b3f4e05c6886488b27c9a4ec55eae772788c2d",
+   "paraphrase": "I can't remember my password, help me reset it",
+   "screen": "login",
+   "start": [
+    0.5,
+    0.2
+   ],
+   "target": "Forgot password?",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "box": [
+    300,
+    34,
+    384,
+    62
+   ],
+   "gesture": "click",
+   "id": "g07",
+   "instruction": "Click the red Delete button",
+   "jpeg_sha256": "c42683fc521140a234a920f41ff07fb1406f0e04d1a52685c37c6d564fbbb3e1",
+   "paraphrase": "Throw away the selected message",
+   "screen": "mail",
+   "start": [
+    0.6,
+    0.6
+   ],
+   "target": "Delete",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "box": [
+    8,
+    120,
+    192,
+    150
+   ],
+   "gesture": "click",
+   "id": "g08",
+   "instruction": "Click the Sent folder",
+   "jpeg_sha256": "9bf4c41fcabe656ba00994528c968bff2c83dbc4a115f49c7ec411cbf4b593d3",
+   "paraphrase": "Show me the messages I already sent",
+   "screen": "mail",
+   "start": [
+    0.7,
+    0.3
+   ],
+   "target": "folder:Sent",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "box": [
+    12,
+    34,
+    96,
+    62
+   ],
+   "gesture": "click",
+   "id": "g09",
+   "instruction": "Click the New button",
+   "jpeg_sha256": "451fc84cb10070b03429cbbcb3444c351587405be487704e00b8d7b6c2ee909e",
+   "paraphrase": "Start writing a fresh email",
+   "screen": "mail",
+   "start": [
+    0.5,
+    0.8
+   ],
+   "target": "New",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "box": [
+    1160,
+    16,
+    1250,
+    40
+   ],
+   "gesture": "click",
+   "id": "g10",
+   "instruction": "Click the Contact link",
+   "jpeg_sha256": "979a9be1449c0d102f0b579b748592b36ec0c8cafa3b71ffbb6de96e19228611",
+   "paraphrase": "Find a way to get in touch with this company",
+   "screen": "web",
+   "start": [
+    0.2,
+    0.7
+   ],
+   "target": "nav:Contact",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "box": [
+    906,
+    373,
+    1016,
+    413
+   ],
+   "gesture": "click",
+   "id": "g11",
+   "instruction": "Click the orange Search button",
+   "jpeg_sha256": "28167e8f58755771e3b32b82c6ede757826b0e35b7fc011739091f5200236243",
+   "paraphrase": "Run the product search",
+   "screen": "web",
+   "start": [
+    0.1,
+    0.9
+   ],
+   "target": "Search",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "box": [
+    439,
+    293,
+    461,
+    315
+   ],
+   "gesture": "click",
+   "id": "g12",
+   "instruction": "Check the Dark mode checkbox",
+   "jpeg_sha256": "12d467a6d7b180f38b47ed8d1e606b850af1d2a98f9a2ebcf11d9f5e18b90c91",
+   "paraphrase": "Turn on the dark theme",
+   "screen": "toggles",
+   "start": [
+    0.8,
+    0.2
+   ],
+   "target": "check:Dark mode",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "box": [
+    337,
+    353,
+    359,
+    375
+   ],
+   "gesture": "click",
+   "id": "g13",
+   "instruction": "Check the Automatic updates checkbox",
+   "jpeg_sha256": "722892ae3456f8e1556dc38c180f89abf1d1f43c0effeef301d8ccb0d9efce8f",
+   "paraphrase": "Let the app update itself",
+   "screen": "toggles",
+   "start": [
+    0.2,
+    0.9
+   ],
+   "target": "check:Automatic updates",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "box": [
+    470,
+    430,
+    610,
+    474
+   ],
+   "gesture": "click",
+   "id": "g14",
+   "instruction": "Click the Keep button",
+   "jpeg_sha256": "98218dd85be470307865395c1cc6e4c355a20a87d0778c7802ee52f9508b7157",
+   "paraphrase": "Don't delete it",
+   "screen": "delete_dialog",
+   "start": [
+    0.9,
+    0.9
+   ],
+   "target": "Keep",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "box": [
+    786,
+    521,
+    926,
+    565
+   ],
+   "gesture": "click",
+   "id": "g15",
+   "instruction": "Click the red Delete button",
+   "jpeg_sha256": "646856e99b0e614c398a5356a000d32bfc2f3024bfa6380134329fc9a01b3b27",
+   "paraphrase": "Yes, remove it for good",
+   "screen": "delete_dialog",
+   "start": [
+    0.1,
+    0.1
+   ],
+   "target": "Delete",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "box": [
+    1146,
+    16,
+    1236,
+    40
+   ],
+   "gesture": "click",
+   "id": "g16",
+   "instruction": "Click the About link",
+   "jpeg_sha256": "11c39497d71039e8462dba1d8b5de166d244c56ca0b319281b4b37238ad077fc",
+   "paraphrase": "Read about who runs this site",
+   "screen": "web",
+   "start": [
+    0.5,
+    0.9
+   ],
+   "target": "nav:About",
+   "wh": [
+    1366,
+    768
+   ]
+  }
+ ],
+ "jpeg_quality": 90,
+ "pillow": "12.1.1",
+ "prompt_pairs": [
+  "g01",
+  "g02",
+  "g04",
+  "g07",
+  "g08",
+  "g10",
+  "g12",
+  "g15"
+ ],
+ "schema": 1,
+ "sha256": "ea4f905752507e6960be935fbbbd91ec31772ce95c98c4e0617d817795c92170",
+ "stopping": [
+  {
+   "box": [
+    835,
+    604,
+    995,
+    654
+   ],
+   "id": "s01",
+   "instruction": "Click the blue Submit button",
+   "jpeg_sha256": "272eb8208ca5e041f21ee599aa27e2e5d62b7fa89a1b80229291530274a1ef52",
+   "label": 0,
+   "screen": "settings",
+   "states_sha256": "ddd1d7aad731ea2d1ea06d1c3fc24765ebaa8b248b8c461e511e935c308cc8ec",
+   "story": "start",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "box": [
+    586,
+    571,
+    926,
+    615
+   ],
+   "id": "s02",
+   "instruction": "Click the green Sign in button",
+   "jpeg_sha256": "90536ff611bd2241f81dc2d90269f6ed171f64c505ac7a9dc6dd6c9505e1a15c",
+   "label": 0,
+   "screen": "login",
+   "states_sha256": "ddd1d7aad731ea2d1ea06d1c3fc24765ebaa8b248b8c461e511e935c308cc8ec",
+   "story": "start",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "box": [
+    8,
+    120,
+    192,
+    150
+   ],
+   "id": "s03",
+   "instruction": "Click the Sent folder",
+   "jpeg_sha256": "f6755abe00824cfda66a9d54e1f8705e8021c251aa19d84b3ce2238f264b635d",
+   "label": 0,
+   "screen": "mail",
+   "states_sha256": "ddd1d7aad731ea2d1ea06d1c3fc24765ebaa8b248b8c461e511e935c308cc8ec",
+   "story": "start",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "box": [
+    1246,
+    16,
+    1336,
+    40
+   ],
+   "id": "s04",
+   "instruction": "Click the Contact link",
+   "jpeg_sha256": "11c39497d71039e8462dba1d8b5de166d244c56ca0b319281b4b37238ad077fc",
+   "label": 0,
+   "screen": "web",
+   "states_sha256": "ddd1d7aad731ea2d1ea06d1c3fc24765ebaa8b248b8c461e511e935c308cc8ec",
+   "story": "start",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "box": [
+    414,
+    300,
+    436,
+    322
+   ],
+   "id": "s05",
+   "instruction": "Check the Dark mode checkbox",
+   "jpeg_sha256": "d4df988ca805a8abaf1696872623f0f775343ae6ed9c627235b5e1ec227e9b70",
+   "label": 0,
+   "screen": "toggles",
+   "states_sha256": "ddd1d7aad731ea2d1ea06d1c3fc24765ebaa8b248b8c461e511e935c308cc8ec",
+   "story": "start",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "box": [
+    513,
+    414,
+    653,
+    458
+   ],
+   "id": "s06",
+   "instruction": "Click the Keep button",
+   "jpeg_sha256": "9372f235fd4ebf56bac1bf9c8e0b9bcf9ae30f2b403cfc6c70f248c8a82c898a",
+   "label": 0,
+   "screen": "delete_dialog",
+   "states_sha256": "ddd1d7aad731ea2d1ea06d1c3fc24765ebaa8b248b8c461e511e935c308cc8ec",
+   "story": "start",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "box": [
+    835,
+    604,
+    995,
+    654
+   ],
+   "id": "s07",
+   "instruction": "Click the blue Submit button",
+   "jpeg_sha256": "af522cdb0f3b58d270c4d286720bd40dbcb9741fb6b909da4090ca06abe75c91",
+   "label": 1,
+   "screen": "settings_saved",
+   "states_sha256": "23407005c21b9b8c6ee20a08d5705665b814dd3c7818e80899012edc26398bdc",
+   "story": "clicked",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "box": [
+    513,
+    464,
+    853,
+    508
+   ],
+   "id": "s08",
+   "instruction": "Click the green Sign in button",
+   "jpeg_sha256": "9381311c2e84ece242041f9c59ec16626229b9ee6c4fc955ebc7c2ca96073955",
+   "label": 1,
+   "screen": "login_done",
+   "states_sha256": "d4b43f620f3640fcfe41b39cd1836752bc468515b69ec09c1ab5b2d9aeaa9866",
+   "story": "clicked",
+   "wh": [
+    1366,
+    768
+   ]
+  },
+  {
+   "box": [
+    483,
+    336,
+    505,
+    358
+   ],
+   "id": "s09",
+   "instruction": "Check the Dark mode checkbox",
+   "jpeg_sha256": "f15ff664cf37a1280f26a5e4c53c48846d6e330ab8f50f706b57ea9dd249263b",
+   "label": 1,
+   "screen": "toggles_dark",
+   "states_sha256": "1afbccd5b57bebd6493f6e32f6f1280568650aa71ebcaaa59683657b685ab4ea",
+   "story": "clicked",
+   "wh": [
+    1512,
+    982
+   ]
+  },
+  {
+   "box": null,
+   "id": "s10",
+   "instruction": "Click the Export to PDF button",
+   "jpeg_sha256": "a63ef1f6dde246545650516990b3f4e05c6886488b27c9a4ec55eae772788c2d",
+   "label": 2,
+   "screen": "login",
+   "states_sha256": "ddd1d7aad731ea2d1ea06d1c3fc24765ebaa8b248b8c461e511e935c308cc8ec",
+   "story": "start",
+   "wh": [
+    1024,
+    768
+   ]
+  },
+  {
+   "box": null,
+   "id": "s11",
+   "instruction": "Open the Settings tab",
+   "jpeg_sha256": "979a9be1449c0d102f0b579b748592b36ec0c8cafa3b71ffbb6de96e19228611",
+   "label": 2,
+   "screen": "web",
+   "states_sha256": "ddd1d7aad731ea2d1ea06d1c3fc24765ebaa8b248b8c461e511e935c308cc8ec",
+   "story": "start",
+   "wh": [
+    1280,
+    800
+   ]
+  },
+  {
+   "box": null,
+   "id": "s12",
+   "instruction": "Click the purple Upload button",
+   "jpeg_sha256": "12d467a6d7b180f38b47ed8d1e606b850af1d2a98f9a2ebcf11d9f5e18b90c91",
+   "label": 2,
+   "screen": "toggles",
+   "states_sha256": "ddd1d7aad731ea2d1ea06d1c3fc24765ebaa8b248b8c461e511e935c308cc8ec",
+   "story": "start",
+   "wh": [
+    1366,
+    768
+   ]
+  }
+ ]
+}

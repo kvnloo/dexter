@@ -1,0 +1,66 @@
+{
+ "dtype": "fp16",
+ "load_s": 2.045360416988842,
+ "seq_len": 1114,
+ "frame_grid": [
+  34,
+  56
+ ],
+ "fovea_grid": [
+  42,
+  42
+ ],
+ "e2e_per_fire": {
+  "fire_0": {
+   "p50": 153.3338954905048,
+   "p95": 157.29497079737484,
+   "min": 150.66537499660626,
+   "max": 157.40366600221023
+  },
+  "fire_1": {
+   "p50": 151.40454200445674,
+   "p95": 152.24215065391036,
+   "min": 149.7841250093188,
+   "max": 152.3194170149509
+  },
+  "fire_2": {
+   "p50": 151.49608299543615,
+   "p95": 152.5662645479315,
+   "min": 149.72029201453552,
+   "max": 152.58791600354016
+  }
+ },
+ "e2e_all": {
+  "n": 60,
+  "p50": 151.7980620119488,
+  "p95": 154.80168331123423,
+  "hz_p50": 6.587699386579026
+ },
+ "peak_mem_gib": 2.7211283333599567,
+ "components_ms_median": {
+  "prepare_total": 10.028542019426823,
+  "prepare.read_fire(jpeg decode)": 3.4396459959680215,
+  "prepare.rows.prepare(resize/crop)": 3.323250013636425,
+  "prepare.frame_pixels": 0.7092290034051985,
+  "prepare.fovea_pixels": 0.29054148762952536,
+  "prepare.patchify(frame+fovea,torch->numpy)": 0.6326875009108335,
+  "visual(fovea)": 24.629854000522755,
+  "visual(frame)": 26.352354005211964,
+  "text_rotary_tables(numpy)": 0.19966700347140431,
+  "gather_slots": 0.24041648430284113,
+  "language(total)": 85.75393748469651,
+  "language.gdn.in_proj(qkv,z,b,a)(sum over layers)": 10.703270003432408,
+  "language.gdn.conv1d+silu(sum over layers)": 12.456852520699613,
+  "language.gdn.l2norm+gated_delta_kernel(sum over layers)": 32.73462450306397,
+  "language.gdn.gated_norm(sum over layers)": 9.685021446784958,
+  "language.gdn.out_proj(sum over layers)": 4.482290489249863,
+  "language.attn(full)(sum over layers)": 9.142437498667277,
+  "language.mlp(sum over layers)": 23.002290981821716,
+  "language.layernorms(sum over layers)": 4.143145095440559,
+  "encode_prefix(total incl host copy)": 141.3520414935192,
+  "read_heads(torch cpu)": 1.8718750070547685
+ },
+ "mlx": "0.32.5",
+ "torch": "2.10.0",
+ "device": "Device(gpu, 0)"
+}
